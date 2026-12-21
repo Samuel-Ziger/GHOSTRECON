@@ -1636,11 +1636,10 @@
     border-bottom: 1px solid var(--gr-line-1);
     background: var(--gr-bg-1);
     display: flex;
+    flex-wrap: wrap;
     align-items: stretch;
     gap: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    overflow: visible;
     flex-shrink: 0;
     position: relative;
   }
@@ -1651,7 +1650,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    flex-shrink: 0;
+    flex: 1 1 160px;
     padding: 6px 8px 7px;
     border: 1px solid var(--gr-line-1);
     border-radius: var(--gr-radius-sm);
@@ -1685,7 +1684,7 @@
     display: flex;
     align-items: center;
     gap: 3px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .pipe-phase-divider {
@@ -1886,13 +1885,16 @@
     gap: 6px;
   }
 
+  /* Linha de log: coluna fixa de horário, prefixo e mensagem que quebra. */
   .term-line {
     font-family: var(--gr-font-mono);
     font-size: var(--gr-text-sm);
     line-height: 1.6;
     margin-bottom: 1px;
-    display: flex;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 8.5ch 3.5ch minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: baseline;
     color: var(--gr-ink-2);
     min-width: 0;
   }
@@ -1968,11 +1970,11 @@
 
   .filter-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 2px;
     padding: 0 8px;
     border-bottom: 1px solid var(--gr-line-1);
-    overflow-x: auto;
-    scrollbar-width: none;
+    overflow: visible;
   }
 
   .filter-tabs::-webkit-scrollbar { display: none; }
@@ -2497,22 +2499,41 @@
   .find-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* ===== STATS BAR ===== */
+  /*
+   * Faixa de métricas: contadores (.stats-kpis) à esquerda, exportações à
+   * direita. O grid fino de cada lado fica em cockpit-main.css.
+   */
   .stats-bar {
-    padding: 8px 16px;
+    padding: 10px 16px;
     border-top: 1px solid var(--gr-line-1);
     background: var(--gr-bg-1);
     display: flex;
-    gap: 20px;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: stretch;
     flex-shrink: 0;
-    overflow-x: auto;
+    overflow: visible;
   }
 
+  .stats-kpis {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    flex: 1 1 480px;
+    min-width: 0;
+  }
+
+  /* Tile de métrica: rótulo pequeno em cima, número tabular grande embaixo. */
   .stat {
     display: flex;
-    align-items: baseline;
-    gap: 7px;
-    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 10px 7px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-0);
   }
 
   .stat-label {
@@ -2522,29 +2543,74 @@
     color: var(--gr-ink-3);
     letter-spacing: var(--gr-label-tracking);
     text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .stat-val {
     font-family: var(--gr-font-mono);
-    font-size: var(--gr-text-lg);
+    font-size: var(--gr-text-xl);
     font-weight: 600;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
     color: var(--gr-ink-1);
   }
 
-  /* Contagens neutras; só "secrets" e "alto risco" carregam severidade. */
-  .sv-blue, .sv-green, .sv-orange { color: var(--gr-ink-1); }
-  .sv-red { color: var(--gr-crit); }
+  /*
+   * Contagens neutras. "Secrets" e "alto risco" só ganham a cor de severidade
+   * quando há algo a contar (classe is-nonzero aplicada pelo StatValue).
+   */
+  .sv-blue, .sv-green, .sv-orange, .sv-red { color: var(--gr-ink-1); }
+  .sv-red.is-nonzero { color: var(--gr-crit); }
+  .stat:has(.sv-red.is-nonzero) {
+    border-color: rgb(var(--gr-crit-rgb) / 38%);
+    background: var(--gr-crit-wash);
+  }
 
   /* ===== EXPORT SECTION ===== */
+  .stats-exports {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    flex: 0 1 auto;
+  }
+
   .export-section {
     padding: 8px 16px;
     border-top: 1px solid var(--gr-line-1);
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    align-items: center;
+    gap: 6px 8px;
     flex-shrink: 0;
   }
+
+  .export-heading {
+    flex: 0 0 100%;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    color: var(--gr-ink-3);
+    letter-spacing: var(--gr-label-tracking);
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  /* Grupo segmentado: botões colados, uma borda só. */
+  .export-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .export-group .export-btn + .export-btn { margin-left: -1px; }
+  .export-group .export-btn { border-radius: 0; }
+  .export-group .export-btn:first-child { border-radius: var(--gr-radius-xs) 0 0 var(--gr-radius-xs); }
+  .export-group .export-btn:last-child { border-radius: 0 var(--gr-radius-xs) var(--gr-radius-xs) 0; }
+  .export-group .export-btn:only-child { border-radius: var(--gr-radius-xs); }
+  .export-group .export-btn:hover:not(:disabled),
+  .export-group .export-btn:focus-visible { position: relative; z-index: 1; }
 
   .export-btn {
     min-height: 26px;
@@ -2648,15 +2714,13 @@
     .app { grid-template-columns: 300px minmax(0, 1fr); }
     .content-area { grid-template-columns: minmax(0, 1fr) 340px; }
     .header-status { gap: var(--gr-space-2); }
-    /* Exportações quebram linha em vez de rolar para fora da vista. */
-    .stats-bar { flex-wrap: wrap; row-gap: 6px; overflow-x: visible; }
   }
 
   @media (max-width: 1024px) {
     .app { grid-template-columns: 272px minmax(0, 1fr); }
     .content-area { grid-template-columns: minmax(0, 1fr) 300px; }
     .terminal { padding: 12px 14px 16px; }
-    .stats-bar { gap: 14px; }
+    .stats-bar { gap: 10px 14px; }
   }
 </style>
 </head>
@@ -4094,10 +4158,10 @@
       <!-- Terminal -->
       <div class="terminal" id="terminal">
         <div class="terminal-header">
-          <span style="color:var(--gr-ink-4)">●</span>
-          <span style="color:var(--gr-ink-4)">●</span>
-          <span style="color:var(--gr-ink-4)">●</span>
-          <span style="margin-left:8px">Log do pipeline</span>
+          <span class="terminal-dot" style="color:var(--gr-ink-4)">●</span>
+          <span class="terminal-dot" style="color:var(--gr-ink-4)">●</span>
+          <span class="terminal-dot" style="color:var(--gr-ink-4)">●</span>
+          <span class="terminal-title" style="margin-left:8px">Log do pipeline</span>
         </div>
 
         <div id="termContent">
@@ -4229,23 +4293,32 @@
 
     <!-- Stats Bar -->
     <div class="stats-bar">
-      <div class="stat"><span class="stat-label">Subdomínios</span><span class="stat-val sv-blue" id="st-subs">0</span></div>
-      <div class="stat"><span class="stat-label">Endpoints</span><span class="stat-val sv-orange" id="st-end">0</span></div>
-      <div class="stat"><span class="stat-label">Parâmetros</span><span class="stat-val sv-green" id="st-params">0</span></div>
-      <div class="stat"><span class="stat-label">Secrets</span><span class="stat-val sv-red" id="st-sec">0</span></div>
-      <div class="stat"><span class="stat-label">Dorks</span><span class="stat-val sv-blue" id="st-dorks">0</span></div>
-      <div class="stat"><span class="stat-label">Alto Risco</span><span class="stat-val sv-red" id="st-high">0</span></div>
-      <div class="stat" style="margin-left:auto">
+      <div class="stats-kpis" role="group" aria-label="Contadores do recon">
+        <div class="stat"><span class="stat-label">Subdomínios</span><span class="stat-val sv-blue" id="st-subs">0</span></div>
+        <div class="stat"><span class="stat-label">Endpoints</span><span class="stat-val sv-orange" id="st-end">0</span></div>
+        <div class="stat"><span class="stat-label">Parâmetros</span><span class="stat-val sv-green" id="st-params">0</span></div>
+        <div class="stat"><span class="stat-label">Secrets</span><span class="stat-val sv-red" id="st-sec">0</span></div>
+        <div class="stat"><span class="stat-label">Dorks</span><span class="stat-val sv-blue" id="st-dorks">0</span></div>
+        <div class="stat"><span class="stat-label">Alto Risco</span><span class="stat-val sv-red" id="st-high">0</span></div>
+      </div>
+      <div class="stat stats-exports" style="margin-left:auto">
         <div class="export-section" style="padding:0">
-          <button class="export-btn" onclick="exportJSON()">⬇ JSON</button>
-          <button class="export-btn" onclick="void exportJSONSubset('high')" title="Só prioridade high/critical — menor ficheiro para Reporte / sessionStorage">⬇ JSON · high</button>
-          <button class="export-btn" onclick="void exportJSONSubset('validated')" title="Só fingerprints já validados na SQLite para este alvo">⬇ JSON · validados</button>
-          <button class="export-btn" onclick="void openReportePageWithSubset('high')" title="Abre Reporte só com achados HIGH">Reporte · high</button>
-          <button class="export-btn" onclick="void openReportePageWithSubset('validated')" title="Abre Reporte só com achados já validados na base">Reporte · validados</button>
-          <button class="export-btn" onclick="exportPlatformBundle()">⬇ Plataforma</button>
-          <button class="export-btn" onclick="exportMarkdown('technical')">⬇ MD técnico</button>
-          <button class="export-btn" onclick="exportMarkdown('bounty')">⬇ MD bounty</button>
-          <button class="export-btn" onclick="exportTXT()">⬇ TXT</button>
+          <span class="export-heading">Exportar</span>
+          <div class="export-group" role="group" aria-label="Exportar JSON">
+            <button class="export-btn" onclick="exportJSON()">⬇ JSON</button>
+            <button class="export-btn" onclick="void exportJSONSubset('high')" title="Só prioridade high/critical — menor ficheiro para Reporte / sessionStorage">⬇ JSON · high</button>
+            <button class="export-btn" onclick="void exportJSONSubset('validated')" title="Só fingerprints já validados na SQLite para este alvo">⬇ JSON · validados</button>
+          </div>
+          <div class="export-group" role="group" aria-label="Abrir no Reporte">
+            <button class="export-btn" onclick="void openReportePageWithSubset('high')" title="Abre Reporte só com achados HIGH">Reporte · high</button>
+            <button class="export-btn" onclick="void openReportePageWithSubset('validated')" title="Abre Reporte só com achados já validados na base">Reporte · validados</button>
+          </div>
+          <div class="export-group" role="group" aria-label="Exportar arquivos">
+            <button class="export-btn" onclick="exportPlatformBundle()">⬇ Plataforma</button>
+            <button class="export-btn" onclick="exportMarkdown('technical')">⬇ MD técnico</button>
+            <button class="export-btn" onclick="exportMarkdown('bounty')">⬇ MD bounty</button>
+            <button class="export-btn" onclick="exportTXT()">⬇ TXT</button>
+          </div>
         </div>
       </div>
     </div>

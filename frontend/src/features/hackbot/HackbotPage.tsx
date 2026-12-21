@@ -340,8 +340,6 @@ export function HackbotWorkspace({ embedded = false }: { embedded?: boolean }) {
           <main className="hackbot-chat-main">
             <div className="hackbot-chat-controls">
               <label>Agente ativo<select value={agent} onChange={(event) => setAgent(event.target.value)}>{agents.map((item) => <option key={String(item.name)} value={String(item.name)}>{String(item.label || AGENT_LABELS[String(item.name)] || item.name)}</option>)}</select></label>
-              <label>Tipo do arquivo<select value={documentKind} onChange={(event) => setDocumentKind(event.target.value as 'document' | 'sarif')}><option value="document">Documento / código / log</option><option value="sarif">Relatório SARIF</option></select></label>
-              <label className="is-wide">Arquivo permitido (opcional)<input onChange={(event) => setDocumentPath(event.target.value)} placeholder="reports/arquivo.sarif" value={documentPath} /></label>
               <div className={`hackbot-mind-status${mindMode !== 'off' ? ' is-active' : ''}`}><strong>Mind</strong><span>{mindMode === 'off' ? 'desligado' : mindMode === 'auto' ? 'roteamento automático' : `${selectedMindSkills.length} skill(s)`}</span><button onClick={() => setView('skills')} type="button">Configurar</button></div>
             </div>
             <div className="hackbot-transcript" ref={transcriptRef}>
@@ -351,8 +349,14 @@ export function HackbotWorkspace({ embedded = false }: { embedded?: boolean }) {
               {busy ? <div className="hackbot-running"><i /><i /><i /><span>{AGENT_LABELS[agent] || agent} trabalhando…</span></div> : null}
             </div>
             <form className="hackbot-composer" onSubmit={(event) => void send(event)}>
+              <div className="hackbot-composer-attach">
+                <label className="is-wide">Arquivo permitido (opcional)<input onChange={(event) => setDocumentPath(event.target.value)} placeholder="reports/arquivo.sarif" value={documentPath} /></label>
+                <label>Tipo do arquivo<select value={documentKind} onChange={(event) => setDocumentKind(event.target.value as 'document' | 'sarif')}><option value="document">Documento / código / log</option><option value="sarif">Relatório SARIF</option></select></label>
+              </div>
+              <div className="hackbot-composer-box">
               <textarea disabled={busy || !runtimeReady || !selectedModelReady || !mindExecutionReady} onChange={(event) => setDraft(event.target.value)} placeholder={runtimeReady && selectedModelReady ? 'Pergunte, peça pesquisa ou análise do arquivo selecionado…' : 'Configure as dependências e o modelo para executar os agentes.'} rows={3} value={draft} />
-              <div><small>Orquestrador opcional · especialistas diretos · MCP/ACP preservados</small><button disabled={busy || !runtimeReady || !selectedModelReady || !mindExecutionReady || !draft.trim()} type="submit">{busy ? 'Executando…' : 'Enviar'}</button></div>
+              <div className="hackbot-composer-bar"><small>Orquestrador opcional · especialistas diretos · MCP/ACP preservados</small><button disabled={busy || !runtimeReady || !selectedModelReady || !mindExecutionReady || !draft.trim()} type="submit">{busy ? 'Executando…' : 'Enviar'}</button></div>
+              </div>
             </form>
           </main>
         </div>

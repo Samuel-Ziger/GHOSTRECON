@@ -343,6 +343,7 @@ export function CortexPage({ page }: { page: ReactUiPage }) {
   const [drawerMarked, setDrawerMarked] = useState(false);
   const [drawerSaving, setDrawerSaving] = useState(false);
   const [drawerStatus, setDrawerStatus] = useState<{ text: string; kind: '' | 'ok' | 'err' }>({ text: '', kind: '' });
+  const [introExpanded, setIntroExpanded] = useState(false);
 
   useEffect(() => {
     document.title = snapshot.title;
@@ -511,6 +512,7 @@ export function CortexPage({ page }: { page: ReactUiPage }) {
   const filteredCategories = categories.filter((category) => String(category.title || '').toLowerCase().includes(search.trim().toLowerCase()));
   const teach = categoryTeach(activeTitle, activeDescription);
   const activeType = String(activeLinks[0]?.snapshot?.type || '—');
+  const graphMode = obsidian && activeLinks.length > 0;
   const hint = !activeId
     ? 'Selecciona uma vulnerabilidade à esquerda para ver os alvos confirmados.'
     : !activeLinks.length
@@ -529,23 +531,37 @@ export function CortexPage({ page }: { page: ReactUiPage }) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
           <input ref={searchRef} type="search" placeholder="Pesquisar notas…" id="railSearchInput" autoComplete="off" value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
         </div>
-        <div className="rail-fake" style={{ marginTop: 8 }}><button type="button" className="rail-fake-btn" id="btnFakeBrain" disabled={fakeLoading} onClick={() => void simulate()}>Simular GET /api/brain/categories</button></div>
         <div className="rail-section">Vulnerabilidades <span className="rail-section-badge" id="catCount">{categories.length}</span></div>
         <div className="rail-list" id="railList">
-          {!categories.length ? <p style={{ padding: '14px 16px', fontSize: 12.5, color: 'var(--gr-ink-3)', lineHeight: 1.6 }}>Sem categorias.<br />No GHOSTRECON principal usa checklist + cérebro (SQLite), ou clica em <em>Simular</em> acima.</p> : (
-            <><div className="nav-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>findings</div>{filteredCategories.map((category) => <button type="button" key={category.id} className={`nav-item${activeId === Number(category.id) ? ' is-active' : ''}`} onClick={() => void selectCategory(Number(category.id))}><span className="nav-item-label">{String(category.title || '')}</span><span className="nav-count">{Number(category.linkCount) || 0}</span></button>)}</>
+          {!categories.length ? <p style={{ padding: '14px 16px', fontSize: 12.5, color: 'var(--gr-ink-3)', lineHeight: 1.6 }}>Sem categorias.<br />No GHOSTRECON principal usa checklist + cérebro (SQLite), ou clica em <em>Simular</em> abaixo.</p> : (
+            <><div className="nav-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>findings</div>{filteredCategories.map((category) => <button type="button" key={category.id} className={`nav-item${activeId === Number(category.id) ? ' is-active' : ''}`} onClick={() => void selectCategory(Number(category.id))}><span className="nav-item-label">{String(category.title || '')}</span><span className="nav-count">{Number(category.linkCount) || 0}</span></button>)}{search.trim() && !filteredCategories.length ? <p className="rail-no-match">Nenhum tipo corresponde a «{search.trim()}».</p> : null}</>
           )}
+        </div>
+        <div className="rail-foot">
+          <div className="rail-fake"><span className="rail-foot-label">Pré-visualização</span><button type="button" className="rail-fake-btn" id="btnFakeBrain" disabled={fakeLoading} onClick={() => void simulate()}>Simular GET /api/brain/categories</button></div>
+          <div className="rail-keys"><span className="kbd">Ctrl+K</span> pesquisar <span className="kbd">Esc</span> fechar painel</div>
         </div>
       </aside>
       <main className="cortex-main" id="cortexMain">
         <div className="err-banner" id="errBanner" style={{ display: error ? 'block' : 'none' }}>{error}</div>
         <header className="canvas-head">
+          <div className="canvas-head-bar">
+            <div className="canvas-breadcrumb"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><line x1="12" y1="7" x2="5" y2="17" /><line x1="12" y1="7" x2="19" y2="17" /></svg><span>GHOSTRECON</span> / <span>Cortex</span> / <span id="breadcrumbCat">{activeTitle || '—'}</span></div>
+            <div className="canvas-head-tools">
+              <div className="canvas-stats" id="canvasStats" style={{ display: activeId ? 'flex' : 'none' }}><div className="stat-pill"><strong id="statNodes">{activeLinks.length}</strong>&nbsp;nós</div><div className="stat-pill" style={{ color: 'var(--gr-line-3)' }}>|</div><div className="stat-pill"><strong id="statType">{activeType}</strong>&nbsp;tipo</div></div>
+              <input type="checkbox" id="toggleObsidianGraph" checked={obsidian} style={{ display: 'none' }} onChange={(event) => { const enabled = event.currentTarget.checked; setObsidian(enabled); writeObsidianPreference(enabled); }} />
+              <label htmlFor="toggleObsidianGraph" className="toggle-pill"><span className="toggle-pill-dot" />Mapa local</label>
+            </div>
+          </div>
           <div className="canvas-head-main">
             <div className="canvas-ghost-bg" aria-hidden="true"><GhostMark /></div>
             <div className="canvas-head-front">
-              <div className="canvas-breadcrumb"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><circle cx="19" cy="19" r="2" /><line x1="12" y1="7" x2="5" y2="17" /><line x1="12" y1="7" x2="19" y2="17" /></svg><span>GHOSTRECON</span> / <span id="breadcrumbCat">{activeTitle || '—'}</span></div>
               <h1 className="canvas-title" id="canvasTitle"><span className="canvas-title-accent">{activeId ? activeTitle : 'Cortex'}</span>{activeId ? null : ' — Cérebro'}</h1>
               <p className="canvas-hint" id="canvasHint">{hint}</p>
+            </div>
+          </div>
+        </header>
+        <section className={`canvas-intro${graphMode && !introExpanded ? ' is-compact' : ''}`} aria-label="Sobre esta categoria">
               <div id="categoryTeach" className="category-teach" hidden={!activeId}>
                 <div className="category-teach-head"><strong id="categoryTeachHead">{teach.headline}</strong><div className="category-teach-actions"><button type="button" className="category-teach-edit-btn" id="categoryTeachEditBtn" aria-label="Editar descrição" title={demoMode ? 'Edição indisponível no modo demo' : 'Editar descrição'} disabled={demoMode} onClick={beginDescriptionEdit}>✎</button></div></div>
                 <p id="categoryTeachPara" className="category-teach-para">{teach.text}</p>
@@ -553,15 +569,9 @@ export function CortexPage({ page }: { page: ReactUiPage }) {
                   <textarea id="categoryTeachInput" className="category-teach-input" maxLength={2000} placeholder="Descreve esta categoria..." value={descriptionDraft} onChange={(event) => setDescriptionDraft(event.currentTarget.value)} />
                   <div className="category-teach-edit-actions"><button type="button" className="category-teach-btn" id="categoryTeachSaveBtn" disabled={descriptionSaving} onClick={() => void saveDescription()}>Guardar</button><button type="button" className="category-teach-btn" id="categoryTeachCancelBtn" onClick={() => setDescriptionEditing(false)}>Cancelar</button></div>
                 </div>
+                {graphMode ? <button type="button" className="canvas-intro-toggle" aria-expanded={introExpanded} onClick={() => setIntroExpanded((value) => !value)}>{introExpanded ? 'Recolher descrição' : 'Ler descrição completa'}</button> : null}
               </div>
-            </div>
-          </div>
-          <div className="canvas-head-tools">
-            <div className="canvas-stats" id="canvasStats" style={{ display: activeId ? 'flex' : 'none' }}><div className="stat-pill"><strong id="statNodes">{activeLinks.length}</strong>&nbsp;nós</div><div className="stat-pill" style={{ color: 'var(--gr-line-3)' }}>|</div><div className="stat-pill"><strong id="statType">{activeType}</strong>&nbsp;tipo</div></div>
-            <input type="checkbox" id="toggleObsidianGraph" checked={obsidian} style={{ display: 'none' }} onChange={(event) => { const enabled = event.currentTarget.checked; setObsidian(enabled); writeObsidianPreference(enabled); }} />
-            <label htmlFor="toggleObsidianGraph" className="toggle-pill"><span className="toggle-pill-dot" />Mapa local</label>
-          </div>
-        </header>
+        </section>
         <div className={`canvas-body${obsidian && activeLinks.length ? ' canvas-body--graph' : ''}`} id="canvasBody">
           {!activeId ? <EmptyCanvas demoMode={demoMode} /> : !activeLinks.length ? <p className="empty-canvas">Sem nós nesta categoria. Liga achados na checklist (app principal) ao cérebro.</p> : obsidian ? <ObsidianGraph title={activeTitle || 'Tipo'} links={activeLinks} openDrawer={openDrawer} /> : <div className="graph-wrap"><div className="graph-lines" aria-hidden="true" /><div className="nodes">{activeLinks.map((link, index) => <button type="button" className="node" data-idx={index} key={`${String(link.fingerprint)}-${index}`} onClick={() => openDrawer(link)}>{link.snapshot?.type ? <span className="node-type-badge">{String(link.snapshot.type)}</span> : null}<div className="node-target">{String(link.target || '')}</div><div className="node-snippet">{snippetFromLink(link)}</div><div className="node-meta"><span>{String(link.fingerprint || '').slice(0, 12)}…</span><span>{String(link.linked_at || '').slice(0, 10)}</span></div></button>)}</div></div>}
         </div>

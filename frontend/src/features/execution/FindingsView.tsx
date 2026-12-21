@@ -45,6 +45,25 @@ const FILTERS = [
   ['rdap', 'RDAP'],
 ] as const;
 
+// Agrupamento visual dos filtros: severidade e tipos frequentes ficam sempre
+// visíveis; o restante abre sob demanda, agrupado por natureza.
+const PRIMARY_FILTERS = new Set(['all', 'high', 'med', 'low', 'subdomain', 'endpoint', 'param', 'secret', 'dorks']);
+const SEVERITY_FILTERS = new Set(['all', 'high', 'med', 'low']);
+const SECONDARY_FILTER_GROUPS: ReadonlyArray<{ label: string; values: ReadonlySet<string> }> = [
+  { label: 'Superfície', values: new Set(['subfinder', 'whois', 'rdap', 'tls', 'security', 'takeover']) },
+  { label: 'Motores', values: new Set(['nmap', 'exploit', 'nuclei', 'vigolium', 'wpscan', 'dalfox']) },
+  { label: 'Classes', values: new Set(['xss', 'sqli', 'lfi', 'open_redirect', 'idor', 'secret_validation']) },
+];
+// Filtro novo que não esteja em nenhum grupo cai em "Outros" e continua visível.
+const UNGROUPED_FILTERS = new Set<string>(
+  FILTERS.map(([value]) => value as string).filter(
+    (value) => !PRIMARY_FILTERS.has(value) && !SECONDARY_FILTER_GROUPS.some((group) => group.values.has(value)),
+  ),
+);
+const SECONDARY_FILTER_SECTIONS = UNGROUPED_FILTERS.size
+  ? [...SECONDARY_FILTER_GROUPS, { label: 'Outros', values: UNGROUPED_FILTERS as ReadonlySet<string> }]
+  : SECONDARY_FILTER_GROUPS;
+
 const SEARCH_CHIPS = ['login', 'admin', 'api', 'graphql', 'sqli', 'xss', 'idor', 'secret', 'token', 'cors'];
 const FINDINGS_WIDTH_STORAGE_KEY = 'ghostrecon.ui.findingsPanelWidth';
 const FINDINGS_MIN_WIDTH = 320;
@@ -221,6 +240,7 @@ export function FindingsPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ pointerId: number; startWidth: number; startX: number } | null>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(storedFindingsWidth);
+  const [moreFilters, setMoreFilters] = useState(false);
   const nativeSelect = window.__ghostreconNativeServices?.findings?.select;
   const selected = typeof nativeSelect === 'function'
     ? nativeSelect(state.findings, { filter: state.filter, query: state.search })
@@ -332,6 +352,19 @@ export function FindingsPanel() {
     };
   }, []);
 
+  const activeIsSecondary = !PRIMARY_FILTERS.has(state.filter);
+  const showMoreFilters = moreFilters || activeIsSecondary;
+  const renderFilterTab = ([value, label, title]: (typeof FILTERS)[number]) => (
+    <div
+      className={`filter-tab${value === 'high' || value === 'med' || value === 'low' ? ` filter-tab--sev filter-tab--sev-${value}` : ''}${state.filter === value ? ' active' : ''}`}
+      key={value}
+      title={title}
+      onClick={() => setFilter(value)}
+    >
+      {label}
+    </div>
+  );
+
   return (
     <div className="findings-panel" data-react-findings="1" ref={panelRef}>
       <div
@@ -357,6 +390,7 @@ export function FindingsPanel() {
             aria-label="Ajuda: filtros de achados"
             onClick={() => (window as Window & { openFindingsHelpModal?: () => void }).openFindingsHelpModal?.()}
           >?</button>
+          <div className="counter" id="findCount">{selected.length} de {state.findings.length} achados</div>
         </div>
         <div className="findings-panel-header-actions">
           <div className="findings-size-controls" aria-label="Tamanho do painel">
@@ -380,20 +414,33 @@ export function FindingsPanel() {
               type="button"
             >+</button>
           </div>
-          <div className="counter" id="findCount">{selected.length} de {state.findings.length} achados</div>
         </div>
       </div>
-      <div className="filter-tabs" id="filterTabs">
-        {FILTERS.map(([value, label, title]) => (
-          <div
-            className={`filter-tab${value === 'high' || value === 'med' || value === 'low' ? ` filter-tab--sev filter-tab--sev-${value}` : ''}${state.filter === value ? ' active' : ''}`}
-            key={value}
-            title={title}
-            onClick={() => setFilter(value)}
-          >
-            {label}
+      <div className={`filter-tabs${showMoreFilters ? ' is-expanded' : ''}`} id="filterTabs">
+        <div className="filter-tabs-row">
+          <div className="filter-tabs-severity" role="group" aria-label="Severidade">
+            {FILTERS.filter(([value]) => SEVERITY_FILTERS.has(value)).map(renderFilterTab)}
           </div>
-        ))}
+          {FILTERS.filter(([value]) => PRIMARY_FILTERS.has(value) && !SEVERITY_FILTERS.has(value)).map(renderFilterTab)}
+          <button
+            aria-expanded={showMoreFilters}
+            className="filter-tabs-more"
+            disabled={activeIsSecondary}
+            onClick={() => setMoreFilters((value) => !value)}
+            title={activeIsSecondary ? 'O filtro ativo está entre os filtros adicionais' : 'Filtros por superfície, motor e classe de falha'}
+            type="button"
+          >
+            {showMoreFilters ? 'Menos filtros' : `Mais filtros (${FILTERS.length - PRIMARY_FILTERS.size})`}
+          </button>
+        </div>
+        {showMoreFilters ? SECONDARY_FILTER_SECTIONS.map((group) => (
+          <div className="filter-tabs-group" key={group.label} role="group" aria-label={group.label}>
+            <span className="filter-tabs-group-label">{group.label}</span>
+            <div className="filter-tabs-group-items">
+              {FILTERS.filter(([value]) => group.values.has(value)).map(renderFilterTab)}
+            </div>
+          </div>
+        )) : null}
       </div>
       <div className="findings-search-row">
         <input
@@ -417,6 +464,7 @@ export function FindingsPanel() {
         </button>
       </div>
       <div className="findings-search-chips" id="findingsSearchChips">
+        <span className="findings-search-chips-label">Atalhos</span>
         {SEARCH_CHIPS.map((query) => (
           <button
             type="button"

@@ -396,41 +396,88 @@ export function ReportPage({ page }: { page: ReactUiPage }) {
   const exportHtml = () => download(`${safeName}.html`, buildReportHtml(markdown()), 'text/html');
   const copyReport = async () => { try { await navigator.clipboard.writeText(markdown()); setMessage({ kind: 'ok', text: 'Relatório copiado.' }); } catch (error) { setError(error); } };
 
+  const severityLevels = ['critical', 'high', 'medium', 'low', 'info'] as const;
+  const severityLabels: Record<(typeof severityLevels)[number], string> = { critical: 'Crítica', high: 'Alta', medium: 'Média', low: 'Baixa', info: 'Info' };
+  const severityCounts = severityLevels.map((level) => ({ level, count: findings.filter((finding) => String(finding.prio || '').toLowerCase() === level).length }));
+  const severityPeak = Math.max(1, ...severityCounts.map((entry) => entry.count));
+  const dorkCount = findings.filter((finding) => isDorkFinding(finding)).length;
+
   return (
     <>
-      <header className="reporte-hd"><div className="reporte-ghost-bg" aria-hidden="true"><GhostMark /></div><div className="reporte-hd-inner"><h1>Reporte — checklist manual</h1><div className="sub" id="headLine">{headline}</div><div id="targetMismatchBanner" className="reporte-banner-warn" role="status" aria-live="polite" style={{ display: mismatch ? 'block' : 'none' }}>{mismatch ? `Alvo do pacote: «${normalizeTarget(target)}» — primeiro host inferido: «${inferred}». Confirma o domínio.` : ''}</div></div></header>
-      <main>
-        <div className="toolbar">
-          <div className="toolbar-group toolbar-group-source">
+      <header className="reporte-hd">
+        <div className="reporte-ghost-bg" aria-hidden="true"><GhostMark /></div>
+        <div className="reporte-hd-inner">
+          <div className="reporte-hd-id">
+            <p className="reporte-eyebrow">Validação manual</p>
+            <h1>Reporte — checklist manual</h1>
+            <div className="sub" id="headLine">{headline}</div>
+          </div>
+          <dl className="reporte-stats" aria-label="Resumo do pacote">
+            <div className="reporte-stat"><dt>Achados</dt><dd>{findings.length}</dd></div>
+            <div className="reporte-stat"><dt>Na checklist</dt><dd>{visibleFindings.length}</dd></div>
+            <div className={`reporte-stat reporte-stat-ok${validated.size ? ' has-value' : ''}`}><dt>Validados</dt><dd>{validated.size}</dd></div>
+            <div className="reporte-stat"><dt>{showDorks ? 'Dorks visíveis' : 'Dorks ocultos'}</dt><dd>{dorkCount}</dd></div>
+          </dl>
+          <div id="targetMismatchBanner" className="reporte-banner-warn" role="status" aria-live="polite" style={{ display: mismatch ? 'block' : 'none' }}>{mismatch ? `Alvo do pacote: «${normalizeTarget(target)}» — primeiro host inferido: «${inferred}». Confirma o domínio.` : ''}</div>
+        </div>
+      </header>
+      <main className="reporte-main">
+        <div className="toolbar" role="toolbar" aria-label="Acções do relatório">
+          <div className="toolbar-group toolbar-group-source" role="group" aria-label="Dados">
+            <span className="toolbar-label">Dados</span>
             <button type="button" id="btnReload" disabled={busy} onClick={() => void refresh()}>Recarregar da base</button>
             <button type="button" id="btnToggleDorks" onClick={() => setShowDorks((value) => !value)}>{showDorks ? 'Ocultar dorks' : 'Mostrar dorks'}</button>
+            <button type="button" id="reportJsonDockTab" className="report-json-dock-tab" aria-expanded={dockOpen} aria-controls="reportJsonDockPanel" onClick={() => setDockOpen((value) => !value)}>Importar</button>
           </div>
           <div className="toolbar-group toolbar-group-primary">
             <button type="button" className="btn-primary" id="btnAi" disabled={busy || !validatedRows.length} onClick={() => void generateAi()}>Gerar relatório IA ({validatedRows.length} validados)</button>
-            <button type="button" className="btn-primary" id="btnAnotacao" onClick={() => void openAnnotations()}>Anotação</button>
           </div>
           <div className="toolbar-group toolbar-group-export" role="group" aria-label="Exportar relatório">
             <span className="toolbar-label">Exportar</span>
             <div className="toolbar-segmented"><button type="button" id="btnExportJson" onClick={exportJson}>JSON</button><button type="button" id="btnExportMarkdown" onClick={exportMarkdown}>Markdown</button><button type="button" id="btnExportHtml" onClick={exportHtml}>HTML</button><button type="button" id="btnPrintPdf" onClick={() => window.print()}>PDF / imprimir</button></div>
             <button type="button" id="btnCopyReport" onClick={() => void copyReport()}>Copiar</button>
           </div>
-          <div className="toolbar-status"><span className="sub" id="countLine">{visibleFindings.length} na checklist (de {findings.length}) · {validated.size} com validação</span><span className="reporte-live-pill" id="reporteLivePill" hidden={!live}>Ao vivo</span></div>
         </div>
-        <div id="list">
-          {!visibleFindings.length ? <div className="empty">{findings.length ? 'Nenhum achado com fingerprint válido nesta vista.' : 'Sem achados. Usa RUN RECON, Recarregar ou Importar.'}</div> : null}
-          {visibleFindings.map((finding) => {
-            const fp = String(finding.fingerprint || '').toLowerCase(); const on = validated.has(fp);
-            const previous = serverItems.find((item) => String(item.fingerprint || '').toLowerCase() === fp);
-            const brainTitle = String(previous?.brainCategoryTitle || '');
-            const link = externalUrl(finding.url) || externalUrl(finding.value);
-            return <div className={`row${on ? ' validated' : ''}${/^(critical|high|medium|low|info)$/.test(String(finding.prio || '').toLowerCase()) ? ` sev-${String(finding.prio).toLowerCase()}` : ''}`} key={fp}><div><div className="meta">{finding.type || ''} · {finding.prio || ''} · <code>{fp.slice(0, 12)}…</code></div><div className="val">{String(finding.value || '')}</div>{link ? <button type="button" className="url report-open-url-hit" aria-label="Abrir URL em nova aba" onClick={() => window.open(link, '_blank', 'noopener,noreferrer')}>↗ URL</button> : null}<div className="taxo-tags">{taxonomyIds(finding.owasp, /^A\d{2}$/i).map((id) => <span key={id} className="taxo-tag owasp">{id}</span>)}{taxonomyIds(finding.mitre, /^T\d{4}(?:\.\d{3})?$/i).map((id) => <span key={id} className="taxo-tag mitre">{id}</span>)}</div><textarea className="notes-in" data-fp={fp} rows={2} placeholder="Notas do teste manual (opcional)" value={notes[fp] || ''} onChange={(event) => setNotes((current) => ({ ...current, [fp]: event.currentTarget.value }))} onBlur={() => void saveNote(finding)} />{on && brainTitle ? <div className="brain-badge">Cérebro: {brainTitle}</div> : null}{on && !brainTitle ? <button type="button" className="brain-add-btn" onClick={() => { setBrain({ ...CLOSED_BRAIN, open: true, stage: 'pick', fingerprint: fp, finding }); void service.listBrainCategories().then((categories) => setBrain((current) => ({ ...current, categories, selectedId: categories[0]?.id ?? null }))).catch(setError); }}>+ Cérebro</button> : null}</div><button type="button" className={`val-toggle${on ? ' is-on' : ''}`} data-state={on ? 'ON' : 'OFF'} aria-pressed={on} aria-label={on ? 'Validado manualmente' : 'Marcar como validado'} disabled={busy} onClick={() => void toggleValidation(finding)} /></div>;
-          })}
+        <div className="reporte-body">
+          <section className="reporte-checklist" aria-label="Checklist de achados">
+            <div className="reporte-section-head">
+              <h2 className="reporte-section-title">Checklist</h2>
+              <div className="toolbar-status"><span className="sub" id="countLine">{visibleFindings.length} na checklist (de {findings.length}) · {validated.size} com validação</span><span className="reporte-live-pill" id="reporteLivePill" hidden={!live}>Ao vivo</span></div>
+            </div>
+            <div id="list">
+              {!visibleFindings.length ? <div className="empty"><p className="empty-title">{findings.length ? 'Nenhum achado com fingerprint válido nesta vista.' : 'Sem achados. Usa RUN RECON, Recarregar ou Importar.'}</p>{!findings.length ? <div className="empty-actions"><button type="button" disabled={busy} onClick={() => void refresh()}>Recarregar da base</button><button type="button" onClick={() => setDockOpen(true)}>Importar JSON</button></div> : null}</div> : null}
+              {visibleFindings.map((finding) => {
+                const fp = String(finding.fingerprint || '').toLowerCase(); const on = validated.has(fp);
+                const previous = serverItems.find((item) => String(item.fingerprint || '').toLowerCase() === fp);
+                const brainTitle = String(previous?.brainCategoryTitle || '');
+                const link = externalUrl(finding.url) || externalUrl(finding.value);
+                return <div className={`row${on ? ' validated' : ''}${/^(critical|high|medium|low|info)$/.test(String(finding.prio || '').toLowerCase()) ? ` sev-${String(finding.prio).toLowerCase()}` : ''}`} key={fp}><div className="row-main"><div className="meta">{finding.type || ''} · {finding.prio || ''} · <code>{fp.slice(0, 12)}…</code></div><div className="val">{String(finding.value || '')}</div><div className="row-tags">{link ? <button type="button" className="url report-open-url-hit" aria-label="Abrir URL em nova aba" onClick={() => window.open(link, '_blank', 'noopener,noreferrer')}>↗ URL</button> : null}<div className="taxo-tags">{taxonomyIds(finding.owasp, /^A\d{2}$/i).map((id) => <span key={id} className="taxo-tag owasp">{id}</span>)}{taxonomyIds(finding.mitre, /^T\d{4}(?:\.\d{3})?$/i).map((id) => <span key={id} className="taxo-tag mitre">{id}</span>)}</div>{on && brainTitle ? <div className="brain-badge">Cérebro: {brainTitle}</div> : null}{on && !brainTitle ? <button type="button" className="brain-add-btn" onClick={() => { setBrain({ ...CLOSED_BRAIN, open: true, stage: 'pick', fingerprint: fp, finding }); void service.listBrainCategories().then((categories) => setBrain((current) => ({ ...current, categories, selectedId: categories[0]?.id ?? null }))).catch(setError); }}>+ Cérebro</button> : null}</div></div><textarea className="notes-in" data-fp={fp} rows={2} placeholder="Notas do teste manual (opcional)" value={notes[fp] || ''} onChange={(event) => setNotes((current) => ({ ...current, [fp]: event.currentTarget.value }))} onBlur={() => void saveNote(finding)} /><button type="button" className={`val-toggle${on ? ' is-on' : ''}`} data-state={on ? 'ON' : 'OFF'} aria-pressed={on} aria-label={on ? 'Validado manualmente' : 'Marcar como validado'} disabled={busy} onClick={() => void toggleValidation(finding)} /></div>;
+              })}
+            </div>
+          </section>
+          <aside className="reporte-side" aria-label="Resumo, anotação e actividade">
+            <section className="reporte-card reporte-card-sev">
+              <h2 className="reporte-card-title">Severidade</h2>
+              <ul className="reporte-sev-list">
+                {severityCounts.map(({ level, count }) => <li key={level} className={`reporte-sev sev-${level}${count ? '' : ' is-zero'}`}><span className="reporte-sev-name">{severityLabels[level]}</span><span className="reporte-sev-bar" aria-hidden="true"><span style={{ width: `${Math.round((count / severityPeak) * 100)}%` }} /></span><span className="reporte-sev-count">{count}</span></li>)}
+              </ul>
+              {subsetFilter ? <p className="reporte-card-note">Filtro do pacote: <code>{subsetFilter}</code></p> : null}
+            </section>
+            <section className="reporte-card reporte-card-annotation">
+              <h2 className="reporte-card-title">Anotação</h2>
+              <p className="reporte-card-note">Abre o caderno de anotações com os {validatedRows.length} achado(s) validado(s) deste alvo.</p>
+              <button type="button" className="btn-primary" id="btnAnotacao" onClick={() => void openAnnotations()}>Abrir anotação</button>
+            </section>
+            <section className="reporte-card reporte-card-log">
+              <h2 className="reporte-card-title">Actividade</h2>
+              <div className={`log${message.kind ? ` ${message.kind}` : ''}`} id="msg">{message.text}</div>
+            </section>
+            <footer className="reporte-card reporte-card-help"><span className="sub" id="footHint">Marca apenas o que testaste manualmente. O badge Ao vivo indica BroadcastChannel activo; Anotação usa apenas achados validados.</span></footer>
+          </aside>
         </div>
-        <div className={`log${message.kind ? ` ${message.kind}` : ''}`} id="msg">{message.text}</div>
       </main>
-      <div id="reportJsonDockWrap" className={`report-json-dock-wrap${dockOpen ? ' is-open' : ''}`}><button type="button" id="reportJsonDockTab" className="report-json-dock-tab" aria-expanded={dockOpen} aria-controls="reportJsonDockPanel" onClick={() => setDockOpen((value) => !value)}>Importar</button><aside id="reportJsonDockPanel" className="report-json-dock-panel" aria-label="Importar JSON no checklist" aria-hidden={!dockOpen}><div className="report-json-dock-head"><h2 className="report-json-dock-title">Importar JSON</h2><button type="button" className="report-json-dock-close" id="reportJsonDockClose" aria-label="Fechar painel" onClick={() => setDockOpen(false)}>×</button></div><div className="report-json-toggle-row"><label htmlFor="reportJsonPanelToggle"><input type="checkbox" id="reportJsonPanelToggle" checked={importVisible} onChange={(event) => setImportVisible(event.currentTarget.checked)} /> Mostrar campo importar</label></div><div id="reportJsonPanelWrap" style={{ display: importVisible ? 'block' : 'none' }}><div className="report-json-import-bar"><label htmlFor="reportImportJson">JSON com <code>target</code> e <code>findings</code>.</label><textarea id="reportImportJson" spellCheck={false} autoComplete="off" value={importText} onChange={(event) => setImportText(event.currentTarget.value)} /><div className="report-json-import-actions"><input ref={fileRef} type="file" id="reportImportFile" accept=".json,application/json" onChange={fileChange} /><button type="button" id="reportImportApply" onClick={() => void importJson()}>Aplicar checklist</button><button type="button" id="reportImportClearField" onClick={() => { setImportText(''); if (fileRef.current) fileRef.current.value = ''; }}>Limpar campo</button></div><p className="report-json-hint">Máx. 6000 achados; fingerprints ausentes são calculados no browser.</p></div></div></aside></div>
+      <div id="reportJsonDockWrap" className={`report-json-dock-wrap${dockOpen ? ' is-open' : ''}`} onClick={(event) => { if (event.target === event.currentTarget) setDockOpen(false); }}><aside id="reportJsonDockPanel" className="report-json-dock-panel" aria-label="Importar JSON no checklist" aria-hidden={!dockOpen}><div className="report-json-dock-head"><h2 className="report-json-dock-title">Importar JSON</h2><button type="button" className="report-json-dock-close" id="reportJsonDockClose" aria-label="Fechar painel" onClick={() => setDockOpen(false)}>×</button></div><div className="report-json-toggle-row"><label htmlFor="reportJsonPanelToggle"><input type="checkbox" id="reportJsonPanelToggle" checked={importVisible} onChange={(event) => setImportVisible(event.currentTarget.checked)} /> Mostrar campo importar</label></div><div id="reportJsonPanelWrap" style={{ display: importVisible ? 'block' : 'none' }}><div className="report-json-import-bar"><label htmlFor="reportImportJson">JSON com <code>target</code> e <code>findings</code>.</label><textarea id="reportImportJson" spellCheck={false} autoComplete="off" value={importText} onChange={(event) => setImportText(event.currentTarget.value)} /><div className="report-json-import-actions"><input ref={fileRef} type="file" id="reportImportFile" accept=".json,application/json" onChange={fileChange} /><button type="button" id="reportImportApply" onClick={() => void importJson()}>Aplicar checklist</button><button type="button" id="reportImportClearField" onClick={() => { setImportText(''); if (fileRef.current) fileRef.current.value = ''; }}>Limpar campo</button></div><p className="report-json-hint">Máx. 6000 achados; fingerprints ausentes são calculados no browser.</p></div></div></aside></div>
       <div id="brainModal" className={`modal-overlay${brain.open ? ' is-open' : ''}`} aria-hidden={!brain.open} onClick={(event) => { if (event.target === event.currentTarget) setBrain(CLOSED_BRAIN); }}><div className="modal-box" role="dialog" aria-modal="true" aria-labelledby="brainModalHead"><div className="modal-head" id="brainModalHead">Modo cérebro</div><div id="brainModalBody">{brain.stage === 'ask' ? <p className="modal-p">Queres adicionar este achado confirmado ao <strong>modo cérebro</strong>?</p> : <><p className="modal-p">Escolhe ou cria uma categoria:</p><div className="brain-chips" id="brainChipsHost">{brain.categories.map((category) => <button type="button" key={category.id} className={`brain-chip${brain.selectedId === category.id ? ' is-sel' : ''}`} onClick={() => setBrain((current) => ({ ...current, selectedId: category.id }))}>{String(category.title || category.id)}</button>)}</div><div id="brainNewWrap"><input type="text" id="brainNewTitle" className="notes-in" value={brain.newTitle} onChange={(event) => setBrain((current) => ({ ...current, newTitle: event.currentTarget.value }))} /><button type="button" id="brainNewCreate" onClick={() => void createCategory()}>Criar categoria</button></div></>}</div><div className="modal-actions" id="brainModalActions">{brain.stage === 'ask' ? <><button type="button" id="brainYes" onClick={() => void openBrainPicker()}>Sim, escolher tipo</button><button type="button" id="brainNo" onClick={() => setBrain(CLOSED_BRAIN)}>Não</button></> : <><button type="button" id="brainSave" onClick={() => void saveBrain()}>Guardar no cérebro</button><button type="button" id="brainCancel" onClick={() => setBrain(CLOSED_BRAIN)}>Cancelar</button></>}</div></div></div>
-      <footer><span className="sub" id="footHint">Marca apenas o que testaste manualmente. O badge Ao vivo indica BroadcastChannel activo; Anotação usa apenas achados validados.</span></footer>
     </>
   );
 }

@@ -21,7 +21,9 @@
       --danger: var(--gr-crit);
       --mono: var(--gr-font-mono);
       --sans: var(--gr-font-sans);
-      --measure: 72ch;
+      --measure: 76ch;
+      --toc-width: 240px;
+      --doc-pad: 56px;
     }
 
     * { box-sizing: border-box; }
@@ -81,14 +83,16 @@
     .shell {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 248px minmax(0, 1fr);
+      grid-template-columns: var(--toc-width) minmax(0, 1fr);
     }
 
     .side {
       position: sticky;
       top: 0;
       height: 100vh;
-      padding: var(--gr-space-5) var(--gr-space-4);
+      display: flex;
+      flex-direction: column;
+      padding: var(--gr-space-5) var(--gr-space-4) var(--gr-space-4);
       border-right: 1px solid var(--border);
       background: var(--gr-bg-1);
       overflow-y: auto;
@@ -179,9 +183,18 @@
       color: var(--text-bright);
     }
 
+    .nav a:focus-visible { outline: none; box-shadow: var(--gr-focus); }
+
+    /* Seção aberta por âncora: o título ganha a régua de sinal. */
+    section:target > h2,
+    .hero:target h1 { box-shadow: inset 2px 0 0 var(--gr-signal); padding-left: var(--gr-space-3); margin-left: calc(var(--gr-space-3) * -1 - 2px); }
+
+    /* Coluna de leitura centrada no espaço restante: ~76ch de texto. */
     main {
-      width: min(100%, 880px);
-      padding: var(--gr-space-8) 40px 72px;
+      width: 100%;
+      max-width: calc(var(--measure) + (var(--doc-pad) * 2));
+      margin: 0 auto;
+      padding: 56px var(--doc-pad) 96px;
     }
 
     .hero {
@@ -219,7 +232,7 @@
     }
 
     section {
-      padding: var(--gr-space-8) 0 var(--gr-space-6);
+      padding: 40px 0 var(--gr-space-8);
       border-bottom: 1px solid var(--border);
       scroll-margin-top: var(--gr-space-4);
     }
@@ -230,7 +243,7 @@
       display: flex;
       align-items: baseline;
       gap: var(--gr-space-3);
-      margin: 0 0 var(--gr-space-4);
+      margin: 0 0 var(--gr-space-5);
       color: var(--text-bright);
       font-family: var(--gr-font-display);
       font-size: var(--gr-text-2xl);
@@ -260,7 +273,7 @@
       line-height: 1.35;
     }
 
-    p { margin: 0 0 var(--gr-space-3); max-width: var(--measure); }
+    p { margin: 0 0 var(--gr-space-4); max-width: var(--measure); }
     ul, ol { margin: 0 0 var(--gr-space-4); padding-left: 22px; max-width: var(--measure); }
     li { margin: 0 0 var(--gr-space-2); padding-left: 2px; }
     li::marker { color: var(--gr-ink-4); font-family: var(--mono); font-size: var(--gr-text-sm); }
@@ -271,7 +284,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--gr-space-8);
       max-width: 100%;
-      margin-top: var(--gr-space-4);
+      margin-top: var(--gr-space-5);
       border-bottom: 1px solid var(--border);
     }
 
@@ -299,9 +312,10 @@
       max-width: none;
     }
 
+    /* Callouts: mesma forma, papel indicado por rótulo + régua lateral. */
     .callout {
       max-width: var(--measure);
-      margin: var(--gr-space-4) 0;
+      margin: var(--gr-space-5) 0 var(--gr-space-2);
       padding: var(--gr-space-3) var(--gr-space-4);
       border: 1px solid var(--gr-line-1);
       border-left: 2px solid var(--gr-warn);
@@ -311,6 +325,21 @@
       font-size: var(--gr-text-md);
       line-height: 1.6;
     }
+
+    /* Rótulo em bloco (o callout não é grid), para <code>/<strong> seguirem em linha. */
+    .callout::before {
+      content: 'Nota';
+      display: block;
+      margin-bottom: var(--gr-space-1);
+      color: var(--gr-warn);
+      font-family: var(--sans);
+      font-size: var(--gr-text-2xs);
+      font-weight: 600;
+      letter-spacing: var(--gr-label-tracking);
+      text-transform: uppercase;
+    }
+    .callout.ok::before { content: 'Dica'; color: var(--gr-ok); }
+    .callout.danger::before { content: 'Atenção'; color: var(--gr-crit); }
 
     .ok {
       border-left-color: var(--gr-ok);
@@ -343,7 +372,8 @@
     .steps strong { color: var(--text-bright); }
 
     @media (max-width: 1100px) {
-      main { padding: var(--gr-space-8) var(--gr-space-6) 64px; }
+      :root { --doc-pad: 40px; }
+      main { padding-top: 40px; }
     }
 
     @media (max-width: 860px) {
@@ -355,7 +385,7 @@
         border-bottom: 1px solid var(--border);
       }
       .nav { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-      main { padding: var(--gr-space-6) var(--gr-space-4) 54px; }
+      main { max-width: none; padding: var(--gr-space-6) var(--gr-space-4) 54px; }
       .grid { grid-template-columns: 1fr; }
       h1 { font-size: var(--gr-text-2xl); }
       h2 { font-size: var(--gr-text-xl); }

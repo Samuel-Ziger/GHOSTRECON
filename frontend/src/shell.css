@@ -671,7 +671,7 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-shell {
   display: grid;
   width: 100vw;
   height: 100dvh;
-  grid-template-columns: 296px minmax(0, 1fr);
+  grid-template-columns: 288px minmax(0, 1fr);
   grid-template-rows: 56px minmax(0, 1fr);
   color: var(--gr-ink-2);
   font-family: var(--gr-font-sans);
@@ -731,7 +731,7 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-topbar {
   z-index: 3;
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) minmax(120px, auto);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--gr-space-4);
   padding: 0 var(--gr-space-5);
@@ -739,7 +739,15 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-topbar {
   background: var(--gr-bg-1);
 }
 
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-lead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--gr-space-3);
+}
+
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-back {
+  flex: none;
   justify-self: start;
   padding: 6px var(--gr-space-2);
   margin-left: calc(var(--gr-space-2) * -1);
@@ -763,9 +771,25 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-brand {
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-identity {
   display: grid;
-  min-width: 92px;
+  min-width: 0;
   gap: 3px;
-  justify-items: end;
+  justify-items: start;
+  padding-left: var(--gr-space-3);
+  border-left: 1px solid var(--gr-line-1);
+  line-height: 1;
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-identity span {
+  color: var(--gr-ink-3);
+  font: 600 var(--gr-text-2xs) var(--gr-font-sans);
+  letter-spacing: var(--gr-label-tracking);
+  white-space: nowrap;
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-identity strong {
+  color: var(--gr-ink-1);
+  font: 600 var(--gr-text-lg) var(--gr-font-display);
+  letter-spacing: -0.01em;
 }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-brand span {
@@ -1036,8 +1060,11 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar {
   min-height: 0;
   flex-direction: column;
   gap: 0;
+  /* A lista de conversas rola sozinha; se provider + config aberta não couberem
+     (viewport baixa), o trilho inteiro rola em vez de cortar o formulário. */
+  overflow-x: hidden;
   overflow-y: auto;
-  padding: var(--gr-space-2) var(--gr-space-4) var(--gr-space-4);
+  padding: 0;
   border-right: 1px solid var(--gr-line-1);
   background: var(--gr-bg-1);
   scrollbar-color: var(--gr-line-3) transparent;
@@ -1047,14 +1074,55 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar {
 /* Painel de provider discreto: blocos separados por hairline, sem cartões. */
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar section,
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config {
-  padding: 14px 0;
+  flex: none;
+  padding: 14px var(--gr-space-4);
   border: 0;
   border-bottom: 1px solid var(--gr-line-1);
   border-radius: 0;
   background: transparent;
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar section:last-child { border-bottom: 0; }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar > :last-child { border-bottom: 0; }
+
+/* Estado do provider em uma linha: ponto + perfil + modelo. */
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--gr-space-3);
+  padding: var(--gr-space-2) 10px;
+  border: 1px solid var(--gr-line-1);
+  border-radius: var(--gr-radius-md);
+  background: var(--gr-bg-0);
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-status > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gr-med);
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-status.is-ready > i { background: var(--gr-signal); }
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-status > div { display: grid; min-width: 0; gap: 2px; }
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-status strong {
+  overflow: hidden;
+  color: var(--gr-ink-1);
+  font: 600 var(--gr-text-sm)/1.3 var(--gr-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-status small {
+  overflow: hidden;
+  color: var(--gr-ink-3);
+  font: var(--gr-text-2xs)/1.3 var(--gr-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-section-title {
   display: flex;
@@ -1113,7 +1181,7 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider-meta {
   min-width: 0;
   justify-content: space-between;
   gap: var(--gr-space-2);
-  margin: var(--gr-space-2) 0 10px;
+  margin: 6px 0 10px;
   color: var(--gr-ink-3);
   font: var(--gr-text-2xs)/1.4 var(--gr-font-mono);
 }
@@ -1128,7 +1196,7 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-test,
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-delete-profile,
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config form > button {
   width: 100%;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 10px;
   color: var(--gr-ink-2);
   font: 500 var(--gr-text-sm) var(--gr-font-sans);
@@ -1171,7 +1239,23 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-provider > small {
   font: var(--gr-text-xs)/1.45 var(--gr-font-sans);
 }
 
+/* Configuração avançada no rodapé do trilho; aberta, rola sem empurrar a lista. */
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config {
+  flex: 0 1 auto;
+  min-height: 46px;
+  max-height: 55%;
+  overflow-y: auto;
+  border-top: 1px solid var(--gr-line-1);
+  background: var(--gr-bg-1);
+  scrollbar-color: var(--gr-line-3) transparent;
+  scrollbar-width: thin;
+}
+
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
   color: var(--gr-ink-2);
   cursor: pointer;
   font: 600 var(--gr-text-2xs) var(--gr-font-sans);
@@ -1180,6 +1264,9 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config summary {
   transition: color var(--gr-dur-2) var(--gr-ease-out);
 }
 
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config summary::-webkit-details-marker { display: none; }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config summary::after { content: '+'; color: var(--gr-ink-3); font: 400 var(--gr-text-md) var(--gr-font-mono); }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config[open] summary::after { content: '−'; }
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config summary:hover { color: var(--gr-ink-1); }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config form {
@@ -1192,16 +1279,25 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config[open] form {
   animation: gr-enter-rise var(--gr-dur-3) var(--gr-ease-out);
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-conversations {
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar .ghostia-page-conversations {
   display: flex;
-  min-height: 180px;
-  flex: 1;
+  min-height: 140px;
+  flex: 1 1 auto;
   flex-direction: column;
+  padding-bottom: var(--gr-space-2);
 }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-conversation-list {
-  display: grid;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
   gap: 2px;
+  margin: 0 calc(var(--gr-space-2) * -1);
+  padding: 0 var(--gr-space-2);
+  overflow-y: auto;
+  scrollbar-color: var(--gr-line-3) transparent;
+  scrollbar-width: thin;
 }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-conversation-row {
@@ -1294,24 +1390,47 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-main {
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head {
   display: flex;
   min-width: 0;
+  min-height: 56px;
   align-items: center;
   justify-content: space-between;
   gap: var(--gr-space-5);
-  padding: 14px var(--gr-space-6);
+  padding: 10px max(var(--gr-space-6), calc((100% - 760px) / 2));
   border-bottom: 1px solid var(--gr-line-1);
   background: var(--gr-bg-0);
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head > div:first-child { min-width: 0; }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--gr-space-3);
+}
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head span {
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-profile-chip {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  padding: 2px var(--gr-space-2);
+  border: 1px solid var(--gr-line-2);
+  border-radius: 999px;
+  background: var(--gr-bg-2);
+  color: var(--gr-ink-2);
+  font: var(--gr-text-2xs)/1.5 var(--gr-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-id {
+  flex: none;
   color: var(--gr-ink-3);
-  font: var(--gr-text-xs) var(--gr-font-mono);
+  font: var(--gr-text-2xs) var(--gr-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head h1 {
+  min-width: 0;
   overflow: hidden;
-  margin: 3px 0 0;
+  margin: 0;
   color: var(--gr-ink-1);
   font: 600 var(--gr-text-lg)/1.3 var(--gr-font-display);
   letter-spacing: -0.01em;
@@ -1320,17 +1439,30 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head h1 {
 }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice {
-  max-width: min(48vw, 560px);
-  padding: 6px 10px;
-  border: 1px solid var(--gr-line-1);
-  border-radius: var(--gr-radius-sm);
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--gr-space-2);
+  padding: 0 var(--gr-space-1);
   color: var(--gr-ink-3);
-  background: var(--gr-bg-1);
   font: var(--gr-text-xs)/1.45 var(--gr-font-sans);
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice.is-success { border-color: var(--gr-signal-line); color: var(--gr-ink-2); }
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice.is-error { border-color: var(--gr-crit); background: var(--gr-crit-wash); color: var(--gr-ink-1); }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gr-ink-4);
+  content: '';
+  transform: translateY(-1px);
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice.is-success::before { background: var(--gr-signal); }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice.is-error::before { background: var(--gr-crit); }
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice.is-success { color: var(--gr-ink-2); }
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice.is-error { padding: 6px 10px; border: 1px solid var(--gr-crit); border-radius: var(--gr-radius-sm); background: var(--gr-crit-wash); color: var(--gr-ink-1); }
 
 /* Coluna de leitura: ~72ch centrada; o operador não varre a tela inteira. */
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-transcript {
@@ -1512,44 +1644,64 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-inline-warning {
   font: var(--gr-text-sm)/1.5 var(--gr-font-sans);
 }
 
-/* Compositor ancorado ao rodapé, alinhado à coluna de leitura. */
+/* Compositor ancorado ao rodapé, alinhado à coluna de leitura (760px):
+   estado em uma linha, depois uma caixa só com o texto e as ações. */
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer {
   display: grid;
   gap: var(--gr-space-2);
-  padding: var(--gr-space-3) max(var(--gr-space-6), calc((100% - 760px) / 2)) var(--gr-space-4);
+  padding: 10px max(var(--gr-space-6), calc((100% - 760px) / 2)) var(--gr-space-4);
   border-top: 1px solid var(--gr-line-1);
   background: var(--gr-bg-0);
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer textarea {
-  width: 100%;
-  min-height: 80px;
-  max-height: 240px;
-  resize: vertical;
-  padding: var(--gr-space-3) 14px;
-  border-color: var(--gr-line-2);
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-box {
+  display: grid;
+  border: 1px solid var(--gr-line-2);
   border-radius: var(--gr-radius-lg);
   background: var(--gr-bg-2);
+  transition: border-color var(--gr-dur-2) var(--gr-ease-out), box-shadow var(--gr-dur-2) var(--gr-ease-out);
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-box:focus-within {
+  border-color: var(--gr-signal-line);
+  box-shadow: var(--gr-focus);
+}
+
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-box textarea,
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-box textarea:focus,
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-box textarea:focus-visible {
+  width: 100%;
+  min-height: 64px;
+  max-height: 240px;
+  resize: vertical;
+  padding: var(--gr-space-3) 14px var(--gr-space-1);
+  border: 0;
+  border-radius: var(--gr-radius-lg) var(--gr-radius-lg) 0 0;
+  background: transparent;
+  box-shadow: none;
   font: var(--gr-text-md)/1.6 var(--gr-font-sans);
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer > div {
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-bar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--gr-space-2);
+  padding: 6px var(--gr-space-2) var(--gr-space-2) 14px;
 }
 
-body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer > div > span {
+body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer-bar > span {
   margin-right: auto;
-  color: var(--gr-ink-3);
+  overflow: hidden;
+  color: var(--gr-ink-4);
   font: var(--gr-text-2xs) var(--gr-font-mono);
-  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer button {
-  min-width: 88px;
-  min-height: 34px;
+  min-width: 84px;
+  min-height: 32px;
   padding: 0 var(--gr-space-4);
   font: 600 var(--gr-text-sm) var(--gr-font-sans);
   letter-spacing: 0;
@@ -1578,8 +1730,8 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer button.is-stop
 }
 
 @media (max-width: 1100px) {
-  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-shell { grid-template-columns: 264px minmax(0, 1fr); }
-  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-identity { display: none; }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-shell { grid-template-columns: 256px minmax(0, 1fr); }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-identity span { display: none; }
   body[data-ghostrecon-react-page='ghostia'] .neurosploit-workspace { grid-template-columns: 236px minmax(0, 1fr); }
   body[data-ghostrecon-react-page='ghostia'] .neurosploit-form-grid.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body[data-ghostrecon-react-page='ghostia'] .neurosploit-run-grid { grid-template-columns: 1fr; }
@@ -1595,6 +1747,7 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer button.is-stop
   }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-topbar { grid-template-columns: auto 1fr auto; gap: var(--gr-space-2); padding: 0 var(--gr-space-3); }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-brand { justify-content: flex-start; gap: var(--gr-space-2); }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-lead { gap: var(--gr-space-2); }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-identity { display: none; }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-mode-switch button { padding-inline: var(--gr-space-2); font-size: var(--gr-text-xs); }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-online { font-size: 0; }
@@ -1611,12 +1764,14 @@ body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer button.is-stop
   body[data-ghostrecon-react-page='ghostia'] .neurosploit-run-grid { grid-template-columns: 1fr; }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar {
     max-height: 360px;
+    overflow-y: auto;
     border-right: 0;
     border-bottom: 1px solid var(--gr-line-1);
   }
-  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-conversations { min-height: 100px; }
-  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head { align-items: flex-start; flex-direction: column; gap: var(--gr-space-2); padding: 14px; }
-  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-notice { max-width: 100%; }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-sidebar .ghostia-page-conversations { min-height: 100px; }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-config { max-height: none; }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-head { padding: 10px 14px; }
+  body[data-ghostrecon-react-page='ghostia'] .ghostia-page-chat-id { display: none; }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-transcript,
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-composer { padding-inline: 14px; }
   body[data-ghostrecon-react-page='ghostia'] .ghostia-page-message.is-user { max-width: 92%; }
@@ -2067,6 +2222,7 @@ body[data-ghostrecon-react-page='hackbot'] select,
 body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
 
 .hackbot-page-shell { display: flex; min-height: 100dvh; flex-direction: column; color: var(--gr-ink-2); font-family: var(--gr-font-sans); }
+body[data-ghostrecon-react-page='hackbot'] .hackbot-page-shell:not(.is-embedded) { height: 100dvh; min-height: 0; }
 
 .hackbot-page-shell :is(button, input, select, textarea):focus-visible { outline: none; box-shadow: var(--gr-focus); }
 .hackbot-page-shell :is(button, input, select, textarea):disabled { cursor: not-allowed; opacity: .45; }
@@ -2160,8 +2316,8 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
 .hackbot-notice button:hover { background: var(--gr-bg-3); color: var(--gr-ink-1); }
 .hackbot-dependency-warning { background: var(--gr-med-wash); box-shadow: inset 2px 0 0 var(--gr-med); }
 
-.hackbot-chat-layout { display: grid; min-height: 0; flex: 1; grid-template-columns: 260px minmax(0, 1fr); }
-.hackbot-conversations { min-height: 0; padding: 14px; border-right: 1px solid var(--gr-line-1); background: var(--gr-bg-1); }
+.hackbot-chat-layout { display: grid; min-height: 0; flex: 1; grid-template-columns: 272px minmax(0, 1fr); }
+.hackbot-conversations { display: flex; min-height: 0; flex-direction: column; padding: 14px; border-right: 1px solid var(--gr-line-1); background: var(--gr-bg-1); }
 .hackbot-primary {
   width: 100%;
   min-height: 34px;
@@ -2174,7 +2330,7 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
   cursor: pointer;
 }
 .hackbot-primary:hover:not(:disabled) { border-color: var(--gr-signal-strong); background: var(--gr-signal-strong); }
-.hackbot-conversation-list { display: flex; max-height: calc(100dvh - 105px); margin-top: var(--gr-space-3); flex-direction: column; gap: 2px; overflow-y: auto; }
+.hackbot-conversation-list { display: flex; min-height: 0; flex: 1; margin: var(--gr-space-3) calc(var(--gr-space-1) * -1) 0; padding: 0 var(--gr-space-1); flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-color: var(--gr-line-3) transparent; scrollbar-width: thin; }
 .hackbot-conversation-list > p { padding: var(--gr-space-4) var(--gr-space-2); color: var(--gr-ink-3); font: var(--gr-text-xs)/1.5 var(--gr-font-sans); text-align: center; }
 .hackbot-conversation { display: grid; align-items: stretch; grid-template-columns: minmax(0, 1fr) 28px; border: 1px solid transparent; border-radius: var(--gr-radius-sm); transition: background-color var(--gr-dur-2) var(--gr-ease-out); }
 .hackbot-conversation:hover { background: var(--gr-bg-2); }
@@ -2189,9 +2345,10 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
 .hackbot-chat-main { display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--gr-bg-0); }
 .hackbot-chat-controls {
   display: grid;
-  grid-template-columns: minmax(140px, .65fr) minmax(170px, .75fr) minmax(210px, 1.35fr) minmax(170px, .75fr);
-  gap: 10px;
-  padding: var(--gr-space-3) var(--gr-space-5);
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--gr-space-4);
+  padding: 10px max(var(--gr-space-6), calc((100% - 760px) / 2));
   border-bottom: 1px solid var(--gr-line-1);
   background: var(--gr-bg-1);
 }
@@ -2220,7 +2377,7 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
 .hackbot-model-fields select:focus { border-color: var(--gr-signal-line); }
 .hackbot-chat-controls :is(input, select):focus-visible,
 .hackbot-model-fields :is(input, select):focus-visible { box-shadow: var(--gr-focus); }
-.hackbot-mind-status { display: grid; min-width: 0; min-height: 34px; align-self: end; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--gr-space-2); padding: 5px var(--gr-space-2); border: 1px solid var(--gr-line-2); border-radius: var(--gr-radius-sm); background: var(--gr-bg-2); }
+.hackbot-mind-status { display: grid; min-width: 0; max-width: 360px; justify-self: end; min-height: 34px; align-self: end; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--gr-space-2); padding: 5px var(--gr-space-2); border: 1px solid var(--gr-line-2); border-radius: var(--gr-radius-sm); background: var(--gr-bg-2); }
 .hackbot-mind-status strong { color: var(--gr-ink-3); font: 600 var(--gr-text-2xs) var(--gr-font-sans); letter-spacing: var(--gr-label-tracking); text-transform: uppercase; }
 .hackbot-mind-status span { overflow: hidden; color: var(--gr-ink-3); font: var(--gr-text-xs) var(--gr-font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .hackbot-mind-status button { padding: 3px var(--gr-space-2); border: 1px solid var(--gr-line-2); border-radius: var(--gr-radius-xs); background: var(--gr-bg-3); color: var(--gr-ink-2); font: 500 var(--gr-text-2xs) var(--gr-font-sans); cursor: pointer; }
@@ -2264,14 +2421,21 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
 .hackbot-running i:nth-child(3) { animation-delay: 300ms; }
 .hackbot-running span { margin-left: 5px; }
 
-.hackbot-composer { padding: var(--gr-space-3) max(var(--gr-space-6), calc((100% - 760px) / 2)) var(--gr-space-4); border-top: 1px solid var(--gr-line-1); background: var(--gr-bg-0); }
-.hackbot-composer textarea { width: 100%; resize: none; padding: var(--gr-space-3) 14px; border: 1px solid var(--gr-line-2); border-radius: var(--gr-radius-lg); outline: 0; background: var(--gr-bg-2); color: var(--gr-ink-1); font: var(--gr-text-md)/1.55 var(--gr-font-sans); }
+.hackbot-composer { display: grid; gap: var(--gr-space-2); padding: 10px max(var(--gr-space-6), calc((100% - 760px) / 2)) var(--gr-space-4); border-top: 1px solid var(--gr-line-1); background: var(--gr-bg-0); }
+.hackbot-composer-attach { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: var(--gr-space-2); }
+.hackbot-composer-attach label { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--gr-space-2); color: var(--gr-ink-3); font: 600 var(--gr-text-2xs) var(--gr-font-sans); letter-spacing: var(--gr-label-tracking); text-transform: uppercase; white-space: nowrap; }
+.hackbot-composer-attach :is(input, select) { min-width: 0; height: 28px; padding: 0 var(--gr-space-2); border: 1px solid var(--gr-line-1); border-radius: var(--gr-radius-sm); outline: 0; background: var(--gr-bg-1); color: var(--gr-ink-1); font: 400 var(--gr-text-xs) var(--gr-font-sans); letter-spacing: 0; text-transform: none; }
+.hackbot-composer-attach input { font-family: var(--gr-font-mono); }
+.hackbot-composer-attach :is(input, select):focus { border-color: var(--gr-signal-line); }
+.hackbot-composer-box { display: grid; border: 1px solid var(--gr-line-2); border-radius: var(--gr-radius-lg); background: var(--gr-bg-2); transition: border-color var(--gr-dur-2) var(--gr-ease-out), box-shadow var(--gr-dur-2) var(--gr-ease-out); }
+.hackbot-composer-box:focus-within { border-color: var(--gr-signal-line); box-shadow: var(--gr-focus); }
+.hackbot-composer textarea { width: 100%; resize: none; padding: var(--gr-space-3) 14px var(--gr-space-1); border: 0; border-radius: var(--gr-radius-lg) var(--gr-radius-lg) 0 0; outline: 0; background: transparent; color: var(--gr-ink-1); font: var(--gr-text-md)/1.55 var(--gr-font-sans); }
 .hackbot-composer textarea::placeholder { color: var(--gr-ink-4); }
-.hackbot-composer textarea:focus { border-color: var(--gr-signal-line); box-shadow: none; }
-.hackbot-composer textarea:focus-visible { box-shadow: var(--gr-focus); }
+.hackbot-composer textarea:focus,
+.hackbot-composer textarea:focus-visible { box-shadow: none; }
 .hackbot-composer textarea:disabled { opacity: .55; }
-.hackbot-composer > div { display: flex; align-items: center; justify-content: space-between; gap: var(--gr-space-3); margin-top: var(--gr-space-2); }
-.hackbot-composer small { color: var(--gr-ink-3); font: var(--gr-text-2xs) var(--gr-font-mono); }
+.hackbot-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--gr-space-3); padding: 6px var(--gr-space-2) var(--gr-space-2) 14px; }
+.hackbot-composer small { overflow: hidden; color: var(--gr-ink-4); font: var(--gr-text-2xs) var(--gr-font-mono); text-overflow: ellipsis; white-space: nowrap; }
 .hackbot-composer button,
 .hackbot-agent-grid button,
 .hackbot-save-bar button { min-height: 34px; padding: 0 var(--gr-space-4); border: 1px solid var(--gr-signal); border-radius: var(--gr-radius-sm); background: var(--gr-signal); color: var(--gr-signal-ink); font: 600 var(--gr-text-sm) var(--gr-font-sans); cursor: pointer; }
@@ -2355,21 +2519,22 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
 .hackbot-hub-icon { display: grid !important; place-items: center; color: var(--gr-signal); font: 600 var(--gr-text-xs) var(--gr-font-mono); }
 
 @media (max-width: 1100px) {
-  .hackbot-chat-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hackbot-chat-layout { grid-template-columns: 240px minmax(0, 1fr); }
   .hackbot-mind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
   body[data-ghostrecon-react-page='hackbot'] { overflow: auto; }
+  body[data-ghostrecon-react-page='hackbot'] .hackbot-page-shell:not(.is-embedded) { height: auto; min-height: 100dvh; }
   .hackbot-topbar { grid-template-columns: auto 1fr auto; gap: var(--gr-space-3); }
   .hackbot-topbar nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .hackbot-runtime-state { font-size: 0; gap: 0; }
   .hackbot-chat-layout { min-height: calc(100dvh - 110px); grid-template-columns: 1fr; }
   .hackbot-conversations { max-height: 190px; border-right: 0; border-bottom: 1px solid var(--gr-line-1); }
-  .hackbot-conversation-list { max-height: 120px; }
+  .hackbot-conversation-list { max-height: 120px; flex: none; }
   .hackbot-chat-main { min-height: 680px; }
-  .hackbot-chat-controls { grid-template-columns: repeat(2, 1fr); }
-  .hackbot-chat-controls .is-wide { grid-column: 1 / -1; }
+  .hackbot-chat-controls { padding-inline: var(--gr-space-4); }
+  .hackbot-composer { padding-inline: var(--gr-space-4); }
   .hackbot-mind-config,
   .hackbot-mind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hackbot-mcp-picker > div { grid-template-columns: 1fr; }
@@ -2379,8 +2544,9 @@ body[data-ghostrecon-react-page='hackbot'] textarea { color: inherit; }
   .hackbot-topbar { padding-inline: var(--gr-space-3); }
   .hackbot-topbar > div span { display: none; }
   .hackbot-chat-controls,
+  .hackbot-composer-attach,
   .hackbot-model-fields { grid-template-columns: 1fr; }
-  .hackbot-chat-controls .is-wide,
+  .hackbot-mind-status { justify-self: stretch; max-width: none; }
   .hackbot-model-fields .is-wide { grid-column: auto; }
   .hackbot-mind-config,
   .hackbot-mind-grid { grid-template-columns: 1fr; }
