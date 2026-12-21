@@ -322,7 +322,7 @@ export function HackbotWorkspace({ embedded = false }: { embedded?: boolean }) {
       {view === 'chat' ? (
         <div className="hackbot-chat-layout">
           <aside className="hackbot-conversations">
-            <button className="hackbot-primary" onClick={() => void createConversation()} type="button">＋ Nova conversa</button>
+            <button className="hackbot-primary" onClick={() => void createConversation()} type="button">+ Nova conversa</button>
             <div className="hackbot-conversation-list">
               {conversations.map((row) => (
                 <div className={`hackbot-conversation${conversationId === String(row.id) ? ' is-active' : ''}`} key={String(row.id)}>

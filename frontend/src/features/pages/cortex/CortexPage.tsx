@@ -47,21 +47,21 @@ function GhostMark() {
     <svg viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" width="120" height="130" focusable="false">
       <defs>
         <linearGradient id="cortexBgGhostGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ede9fe" />
-          <stop offset="50%" stopColor="#a78bfa" />
-          <stop offset="100%" stopColor="#6d28d9" />
+          <stop offset="0%" stopColor="var(--gr-ink-1)" />
+          <stop offset="50%" stopColor="var(--gr-ink-3)" />
+          <stop offset="100%" stopColor="var(--gr-ink-4)" />
         </linearGradient>
         <linearGradient id="cortexBgGhostSheen" x1="15%" y1="0%" x2="75%" y2="85%">
           <stop offset="0%" stopColor="rgba(255,255,255,0.35)" />
           <stop offset="45%" stopColor="rgba(255,255,255,0)" />
-          <stop offset="100%" stopColor="rgba(30,20,60,0.25)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.25)" />
         </linearGradient>
       </defs>
       <g className="ghost-anim-cortex">
-        <path fill="url(#cortexBgGhostGrad)" stroke="rgba(139,92,246,0.4)" strokeWidth="0.55" d="M 24 5 C 13 5 5 13.5 5 24.5 V 40 Q 8.5 36.5 12 40 Q 15.5 36.5 19 40 Q 22.5 36.5 26 40 Q 29.5 36.5 33 40 Q 36.5 36.5 40 40 Q 43.5 36.5 43 40 V 24.5 C 43 13.5 35 5 24 5 Z" />
+        <path fill="url(#cortexBgGhostGrad)" stroke="var(--gr-line-3)" strokeWidth="0.55" d="M 24 5 C 13 5 5 13.5 5 24.5 V 40 Q 8.5 36.5 12 40 Q 15.5 36.5 19 40 Q 22.5 36.5 26 40 Q 29.5 36.5 33 40 Q 36.5 36.5 40 40 Q 43.5 36.5 43 40 V 24.5 C 43 13.5 35 5 24 5 Z" />
         <path fill="url(#cortexBgGhostSheen)" d="M 24 8 C 15 8 9 15 9 23.5 V 33 Q 16 28 24 32 Q 32 28 39 33 V 23.5 C 39 15 33 8 24 8 Z" opacity="0.88" />
-        <ellipse className="ghost-eye-cortex" cx="17" cy="22" rx="3.2" ry="4.2" fill="#0c0a12" />
-        <ellipse className="ghost-eye-cortex ghost-eye-cortex-r" cx="31" cy="22" rx="3.2" ry="4.2" fill="#0c0a12" />
+        <ellipse className="ghost-eye-cortex" cx="17" cy="22" rx="3.2" ry="4.2" fill="var(--gr-bg-0)" />
+        <ellipse className="ghost-eye-cortex ghost-eye-cortex-r" cx="31" cy="22" rx="3.2" ry="4.2" fill="var(--gr-bg-0)" />
       </g>
     </svg>
   );
@@ -72,9 +72,9 @@ function Ribbon() {
     <aside className="ribbon">
       <div className="ribbon-logo">
         <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="10" cy="10" r="9" stroke="rgba(139,92,246,0.6)" strokeWidth="1" />
-          <circle cx="10" cy="10" r="5" stroke="var(--accent-hi)" strokeWidth="1" />
-          <circle cx="10" cy="10" r="2" fill="var(--green)" />
+          <circle cx="10" cy="10" r="9" stroke="var(--gr-line-3)" strokeWidth="1" />
+          <circle cx="10" cy="10" r="5" stroke="var(--gr-ink-3)" strokeWidth="1" />
+          <circle cx="10" cy="10" r="2" fill="var(--gr-signal)" />
         </svg>
       </div>
       <button type="button" className="ribbon-btn active" title="Grafo (activo)" aria-label="Grafo activo">
@@ -316,7 +316,7 @@ function EmptyCanvas({ demoMode }: { demoMode: boolean }) {
       <p>Cada achado que ligares ao cérebro a partir da checklist no GHOSTRECON aparece aqui como um nó. Clica num nó para ver notas e snapshot no painel lateral.</p>
       <p style={{ marginTop: 10 }}>Com o <strong>Mapa local</strong> activado, o tipo fica no centro e os alvos orbitam à volta — igual ao grafo local do Obsidian. Podes <strong>arrastar</strong> cada nó livremente.</p>
       {!demoMode ? <p style={{ marginTop: 10 }}>Para pré-visualização fictícia clica em <strong>Simular GET…</strong> na barra lateral, ou usa <code>?demo=1</code> / <code>#demo</code> na URL.</p> : null}
-      <div className="empty-shortcut-row"><span className="kbd">Ctrl+K</span><span style={{ color: 'var(--dim)', fontSize: 10 }}> pesquisar notas</span><span style={{ color: 'var(--dim)', fontSize: 10, marginLeft: 8 }}>Esc</span><span style={{ color: 'var(--dim)', fontSize: 10 }}> fechar painel</span></div>
+      <div className="empty-shortcut-row"><span className="kbd">Ctrl+K</span><span style={{ color: 'var(--gr-ink-3)', fontSize: 11.5 }}> pesquisar notas</span><span style={{ color: 'var(--gr-ink-3)', fontSize: 11.5, marginLeft: 12 }}>Esc</span><span style={{ color: 'var(--gr-ink-3)', fontSize: 11.5 }}> fechar painel</span></div>
     </div>
   );
 }
@@ -532,7 +532,7 @@ export function CortexPage({ page }: { page: ReactUiPage }) {
         <div className="rail-fake" style={{ marginTop: 8 }}><button type="button" className="rail-fake-btn" id="btnFakeBrain" disabled={fakeLoading} onClick={() => void simulate()}>Simular GET /api/brain/categories</button></div>
         <div className="rail-section">Vulnerabilidades <span className="rail-section-badge" id="catCount">{categories.length}</span></div>
         <div className="rail-list" id="railList">
-          {!categories.length ? <p style={{ padding: '14px 16px', fontSize: 10, color: 'var(--dim)', lineHeight: 1.6 }}>Sem categorias.<br />No GHOSTRECON principal usa checklist + cérebro (SQLite), ou clica em <em>Simular</em> acima.</p> : (
+          {!categories.length ? <p style={{ padding: '14px 16px', fontSize: 12.5, color: 'var(--gr-ink-3)', lineHeight: 1.6 }}>Sem categorias.<br />No GHOSTRECON principal usa checklist + cérebro (SQLite), ou clica em <em>Simular</em> acima.</p> : (
             <><div className="nav-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>findings</div>{filteredCategories.map((category) => <button type="button" key={category.id} className={`nav-item${activeId === Number(category.id) ? ' is-active' : ''}`} onClick={() => void selectCategory(Number(category.id))}><span className="nav-item-label">{String(category.title || '')}</span><span className="nav-count">{Number(category.linkCount) || 0}</span></button>)}</>
           )}
         </div>
@@ -557,7 +557,7 @@ export function CortexPage({ page }: { page: ReactUiPage }) {
             </div>
           </div>
           <div className="canvas-head-tools">
-            <div className="canvas-stats" id="canvasStats" style={{ display: activeId ? 'flex' : 'none' }}><div className="stat-pill"><strong id="statNodes">{activeLinks.length}</strong>&nbsp;nós</div><div className="stat-pill" style={{ color: 'var(--border2)' }}>|</div><div className="stat-pill"><strong id="statType">{activeType}</strong>&nbsp;tipo</div></div>
+            <div className="canvas-stats" id="canvasStats" style={{ display: activeId ? 'flex' : 'none' }}><div className="stat-pill"><strong id="statNodes">{activeLinks.length}</strong>&nbsp;nós</div><div className="stat-pill" style={{ color: 'var(--gr-line-3)' }}>|</div><div className="stat-pill"><strong id="statType">{activeType}</strong>&nbsp;tipo</div></div>
             <input type="checkbox" id="toggleObsidianGraph" checked={obsidian} style={{ display: 'none' }} onChange={(event) => { const enabled = event.currentTarget.checked; setObsidian(enabled); writeObsidianPreference(enabled); }} />
             <label htmlFor="toggleObsidianGraph" className="toggle-pill"><span className="toggle-pill-dot" />Mapa local</label>
           </div>

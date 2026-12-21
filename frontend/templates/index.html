@@ -4,215 +4,152 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GHOSTRECON — Passive OSINT Framework</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
+  /*
+   * Cockpit GHOSTRECON — "instrumento de campo".
+   * Nomes legados (--bg, --accent, …) remapeados para os tokens --gr-*
+   * (frontend/src/theme/tokens.css). Direção: frontend/DESIGN.md.
+   */
   :root {
-    --bg: #050508;
-    --bg2: #080b12;
-    --bg3: #0d1220;
-    --panel: #0a0e1a;
-    --border: #1a2840;
-    --border-bright: #1e3a5f;
-    --accent: #00d4ff;
-    --accent2: #00ff88;
-    --accent3: #ff3366;
-    --accent4: #ffaa00;
-    --text: #c8d8f0;
-    --text-dim: #4a6080;
-    --text-bright: #e8f4ff;
-    --red: #ff2244;
-    --orange: #ff8800;
-    --green: #00e87a;
-    --mono: 'Share Tech Mono', monospace;
-    --display: 'Orbitron', monospace;
-    --body: 'Rajdhani', sans-serif;
-    --glow: 0 0 20px rgba(0,212,255,0.3);
-    --glow2: 0 0 20px rgba(0,255,136,0.3);
+    --bg: var(--gr-bg-0);
+    --bg2: var(--gr-bg-1);
+    --bg3: var(--gr-bg-2);
+    --panel: var(--gr-bg-1);
+    --border: var(--gr-line-1);
+    --border-bright: var(--gr-line-2);
+    --accent: var(--gr-signal);
+    --accent2: var(--gr-signal);
+    --accent3: var(--gr-crit);
+    --accent4: var(--gr-med);
+    --text: var(--gr-ink-2);
+    --text-dim: var(--gr-ink-3);
+    --text-muted: var(--gr-ink-3);
+    --text-bright: var(--gr-ink-1);
+    --red: var(--gr-crit);
+    --orange: var(--gr-high);
+    --green: var(--gr-low);
+    --mono: var(--gr-font-mono);
+    --display: var(--gr-font-display);
+    --body: var(--gr-font-sans);
+    --glow: none;
+    --glow2: none;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--body);
-    font-size: 14px;
+    background: var(--gr-bg-0);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-md);
+    line-height: 1.45;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  /* Scanline overlay */
-  body::before {
-    content: '';
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0,0,0,0.15) 2px,
-      rgba(0,0,0,0.15) 4px
-    );
-    pointer-events: none;
-    z-index: 9999;
+  code, kbd, pre { font-family: var(--gr-font-mono); }
+
+  code {
+    font-size: 0.92em;
+    color: var(--gr-ink-1);
   }
 
-  /* Grid noise background */
-  body::after {
-    content: '';
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background-image:
-      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
-  }
+  a { color: var(--gr-signal); text-underline-offset: 2px; }
+  a:hover { color: var(--gr-signal-strong); }
 
   /* ===== HEADER ===== */
   .header {
     position: relative;
     z-index: 10;
-    border-bottom: 1px solid var(--border);
-    padding: 0 24px;
-    background: linear-gradient(180deg, #060910 0%, transparent 100%);
+    border-bottom: 1px solid var(--gr-line-1);
+    padding: 0 var(--gr-space-5);
+    background: var(--gr-bg-1);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--gr-space-4);
     height: 64px;
   }
 
   .logo {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
   }
 
   .logo-ghost {
     flex-shrink: 0;
-    width: 38px;
-    height: 40px;
+    width: 30px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: gr-ghost-float 2.4s ease-in-out infinite;
   }
 
   .logo-ghost svg {
     display: block;
-    filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.35));
+    width: 26px;
+    height: 28px;
   }
 
-  .logo-ghost .ghost-anim {
-    transform-origin: 24px 26px;
-    animation: gr-ghost-sway 2.4s ease-in-out infinite;
-  }
-
-  .logo-ghost .ghost-eye {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: gr-ghost-blink 4.5s ease-in-out infinite;
-  }
-
-  .logo-ghost .ghost-eye-r { animation-delay: 0.05s; }
-
-  @keyframes gr-ghost-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-
-  @keyframes gr-ghost-sway {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(4deg); }
-  }
-
-  @keyframes gr-ghost-blink {
-    0%, 48%, 52%, 100% { transform: scaleY(1); }
-    50% { transform: scaleY(0.12); }
-  }
-
-  /* Fantasma animado no empty-state do terminal (abaixo do ASCII + mensagem) */
+  /* Fantasma do empty-state do terminal: estático, discreto. */
   .empty-ghost {
-    margin-top: 12px;
-    width: 200px;
-    height: 216px;
+    margin-top: var(--gr-space-2);
+    width: 56px;
+    height: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: gr-ghost-float 2.4s ease-in-out infinite;
-    opacity: 0.95;
+    opacity: 0.4;
   }
 
   .empty-ghost svg {
     display: block;
-    width: 184px;
-    height: 200px;
-    filter: drop-shadow(0 0 36px rgba(0, 212, 255, 0.5));
-  }
-
-  .empty-ghost .ghost-anim-empty {
-    transform-origin: 24px 26px;
-    animation: gr-ghost-sway 2.4s ease-in-out infinite;
-  }
-
-  .empty-ghost .ghost-eye-empty {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: gr-ghost-blink 4.5s ease-in-out infinite;
-  }
-
-  .empty-ghost .ghost-eye-empty-r {
-    animation-delay: 0.05s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .logo-ghost,
-    .logo-ghost .ghost-anim,
-    .logo-ghost .ghost-eye,
-    .empty-ghost,
-    .empty-ghost .ghost-anim-empty,
-    .empty-ghost .ghost-eye-empty {
-      animation: none !important;
-    }
+    width: 48px;
+    height: 52px;
   }
 
   .logo-text {
-    font-family: var(--display);
-    font-size: 18px;
-    font-weight: 900;
-    color: var(--text-bright);
-    letter-spacing: 4px;
+    font-family: var(--gr-font-display);
+    font-size: var(--gr-text-lg);
+    font-weight: 700;
+    color: var(--gr-ink-1);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
 
-  .logo-text span { color: var(--accent); }
+  .logo-text span { color: var(--gr-signal); }
 
   .header-status {
     display: flex;
     align-items: center;
-    gap: 20px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-dim);
+    gap: var(--gr-space-3);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--gr-ink-3);
+    white-space: nowrap;
+    min-width: 0;
   }
+
+  .header-status > span:not([id]) { color: var(--gr-ink-4); }
+  /* Versão é texto legível; só os separadores "|" ficam em tinta 4. */
+  .header-status > span:not([id]):last-child { color: var(--gr-ink-3); }
 
   .status-dot {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    color: var(--gr-ink-2);
   }
 
   .dot {
-    width: 6px; height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--accent2);
-    animation: blink 1.5s ease-in-out infinite;
-  }
-
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; }
+    background: var(--gr-signal);
+    flex-shrink: 0;
   }
 
   /* ===== LAYOUT ===== */
@@ -220,37 +157,32 @@
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 340px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     height: calc(100vh - 64px);
   }
 
   /* ===== SIDEBAR ===== */
   .sidebar {
-    border-right: 1px solid var(--border);
-    background: var(--panel);
+    border-right: 1px solid var(--gr-line-1);
+    background: var(--gr-bg-1);
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-bright) transparent;
+    min-width: 0;
   }
-
-  .sidebar::-webkit-scrollbar { width: 4px; }
-  .sidebar::-webkit-scrollbar-track { background: transparent; }
-  .sidebar::-webkit-scrollbar-thumb { background: var(--border-bright); }
 
   /* ===== TARGET INPUT ===== */
   .target-section {
-    padding: 20px;
-    border-bottom: 1px solid var(--border);
+    padding: var(--gr-space-5) var(--gr-space-4) var(--gr-space-4);
+    border-bottom: 1px solid var(--gr-line-1);
   }
 
   .sidebar-help-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--gr-space-2);
+    margin-bottom: var(--gr-space-3);
   }
 
   .sidebar-help-head .section-label {
@@ -268,82 +200,97 @@
 
   .sidebar-doc-btn {
     height: 24px;
-    border: 1px solid var(--border-bright);
-    background: var(--bg2);
-    color: var(--accent);
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-xs);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 500;
     cursor: pointer;
-    padding: 0 8px;
+    padding: 0 9px;
   }
 
   .sidebar-doc-btn:hover {
-    color: var(--text-bright);
-    border-color: var(--accent);
-    box-shadow: 0 0 12px rgba(0, 212, 255, 0.22);
+    background: var(--gr-bg-4);
+    border-color: var(--gr-line-3);
   }
 
   .section-label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent);
-    letter-spacing: 3px;
+    font-family: var(--gr-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gr-ink-3);
+    letter-spacing: var(--gr-label-tracking);
     text-transform: uppercase;
-    margin-bottom: 12px;
+    margin-bottom: var(--gr-space-2);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--gr-space-2);
+    line-height: 1.3;
   }
 
   .section-label::after {
     content: '';
     flex: 1;
+    min-width: 12px;
     height: 1px;
-    background: var(--border);
+    background: var(--gr-line-1);
   }
 
   .input-wrap {
     position: relative;
-    margin-bottom: 12px;
+    margin-bottom: var(--gr-space-3);
   }
 
   .input-prefix {
     position: absolute;
-    left: 12px;
+    left: 11px;
     top: 50%;
     transform: translateY(-50%);
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--accent);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-sm);
+    color: var(--gr-ink-4);
     pointer-events: none;
   }
 
   .domain-input {
     width: 100%;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    color: var(--text-bright);
-    font-family: var(--mono);
-    font-size: 14px;
-    padding: 12px 12px 12px 40px;
+    min-width: 0;
+    background: var(--gr-bg-0);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-md);
+    padding: 10px 12px 10px 30px;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color var(--gr-dur-2) var(--gr-ease-out), box-shadow var(--gr-dur-2) var(--gr-ease-out);
   }
+
+  select.domain-input { cursor: pointer; }
+
+  .domain-input:hover:not(:disabled) { border-color: var(--gr-line-3); }
 
   .domain-input:focus {
-    border-color: var(--accent);
-    box-shadow: var(--glow);
+    border-color: var(--gr-signal-line);
+    box-shadow: var(--gr-focus);
   }
 
-  .domain-input::placeholder { color: var(--text-dim); font-size: 12px; }
+  .domain-input:disabled {
+    color: var(--gr-ink-3);
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+
+  .domain-input::placeholder { color: var(--gr-ink-4); font-size: var(--gr-text-sm); }
 
   .toggle-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    gap: var(--gr-space-3);
+    margin-bottom: var(--gr-space-3);
   }
 
   .kali-panel-head {
@@ -365,22 +312,22 @@
   }
 
   .kali-pvf-icon {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     display: block;
   }
 
   .kali-pvf-btn[aria-expanded='true'] {
-    border-color: var(--accent2);
-    color: var(--accent2);
-    box-shadow: 0 0 12px rgba(0, 255, 136, 0.12);
+    border-color: var(--gr-signal-line);
+    background: var(--gr-signal-wash);
+    color: var(--gr-signal);
   }
 
   .kali-panel-expand {
     display: none;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--gr-line-1);
   }
 
   .kali-panel-expand.is-open {
@@ -388,15 +335,18 @@
   }
 
   .toggle-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-dim);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
+    color: var(--gr-ink-2);
+    line-height: 1.35;
+    min-width: 0;
   }
 
   .toggle {
     position: relative;
-    width: 36px;
+    width: 32px;
     height: 18px;
+    flex-shrink: 0;
     cursor: pointer;
   }
 
@@ -405,11 +355,14 @@
   .toggle-track {
     width: 100%;
     height: 100%;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    transition: all 0.2s;
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
+    border-radius: 999px;
+    transition: background-color var(--gr-dur-2) var(--gr-ease-out), border-color var(--gr-dur-2) var(--gr-ease-out);
     position: relative;
   }
+
+  .toggle:hover .toggle-track { border-color: var(--gr-line-3); }
 
   .toggle-thumb {
     position: absolute;
@@ -417,70 +370,87 @@
     left: 2px;
     width: 12px;
     height: 12px;
-    background: var(--text-dim);
-    transition: all 0.2s;
+    border-radius: 50%;
+    background: var(--gr-ink-3);
+    transition: transform var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out);
   }
 
-  .toggle input:checked ~ .toggle-track { border-color: var(--accent); }
+  .toggle input:checked ~ .toggle-track {
+    background: var(--gr-signal-wash);
+    border-color: var(--gr-signal-line);
+  }
+
   .toggle input:checked ~ .toggle-track .toggle-thumb {
-    left: 20px;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
+    transform: translateX(14px);
+    background: var(--gr-signal);
   }
 
-  /* ===== RUN BUTTON ===== */
+  .toggle input:disabled ~ .toggle-track {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ===== RUN BUTTON (primário) / AUTO MODE (secundário) ===== */
   .run-btn {
     width: 100%;
-    padding: 14px;
-    background: transparent;
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    font-family: var(--display);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 4px;
+    min-height: 40px;
+    padding: 10px 14px;
+    background: var(--gr-signal);
+    border: 1px solid var(--gr-signal);
+    border-radius: var(--gr-radius-sm);
+    color: var(--gr-signal-ink);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
+    font-weight: 650;
+    letter-spacing: 0.05em;
     cursor: pointer;
     text-transform: uppercase;
     position: relative;
     overflow: hidden;
-    transition: all 0.2s;
+    box-shadow: var(--gr-shadow-1);
   }
 
-  .run-btn::before {
+  .run-btn:hover:not(:disabled) {
+    background: var(--gr-signal-strong);
+    border-color: var(--gr-signal-strong);
+  }
+
+  .run-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Estado real em andamento: ponto pulsando enquanto o recon roda. */
+  .run-btn.running {
+    background: var(--gr-bg-3);
+    border-color: var(--gr-line-3);
+    color: var(--gr-ink-1);
+    padding-left: 28px;
+  }
+
+  .run-btn.running::before {
     content: '';
     position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.15), transparent);
-    transition: left 0.4s;
-  }
-
-  .run-btn:hover::before { left: 100%; }
-  .run-btn:hover {
-    background: rgba(0,212,255,0.1);
-    box-shadow: var(--glow);
-  }
-
-  .run-btn:active { transform: scale(0.98); }
-
-  .run-btn.running {
-    border-color: var(--accent4);
-    color: var(--accent4);
-    animation: btnPulse 1s ease-in-out infinite;
+    left: 13px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: var(--gr-med);
+    animation: gr-pulse-dot 1.1s var(--gr-ease-in-out) infinite;
   }
 
   .auto-run-btn {
-    border-color: var(--accent2);
-    color: var(--accent2);
+    background: var(--gr-bg-3);
+    border-color: var(--gr-line-2);
+    color: var(--gr-ink-1);
+    box-shadow: none;
   }
 
-  .auto-run-btn::before {
-    background: linear-gradient(90deg, transparent, rgba(0,255,136,0.16), transparent);
-  }
-
-  .auto-run-btn:hover {
-    background: rgba(0,255,136,0.08);
-    box-shadow: 0 0 18px rgba(0,255,136,0.22);
+  .auto-run-btn:hover:not(:disabled) {
+    background: var(--gr-bg-4);
+    border-color: var(--gr-line-3);
   }
 
   .auto-modal-backdrop {
@@ -491,17 +461,19 @@
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(0,0,0,0.72);
-    backdrop-filter: blur(8px);
+    background: var(--gr-overlay);
+    animation: gr-enter-fade var(--gr-dur-2) var(--gr-ease-out);
   }
 
   .auto-modal {
     width: min(780px, 100%);
     max-height: min(86vh, 820px);
     overflow: auto;
-    border: 1px solid var(--accent2);
-    background: var(--bg);
-    box-shadow: 0 0 34px rgba(0,255,136,0.16);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-lg);
+    background: var(--gr-bg-1);
+    box-shadow: var(--gr-shadow-3);
+    animation: gr-enter-pop var(--gr-dur-3) var(--gr-ease-out);
   }
 
   .auto-modal-head,
@@ -510,25 +482,26 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--gr-line-1);
   }
 
   .auto-modal-foot {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--gr-line-1);
     border-bottom: 0;
+    flex-wrap: wrap;
   }
 
   .auto-modal-title {
-    font-family: var(--display);
-    font-size: 14px;
-    color: var(--accent2);
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-family: var(--gr-font-display);
+    font-size: var(--gr-text-lg);
+    font-weight: 600;
+    color: var(--gr-ink-1);
+    letter-spacing: -0.005em;
   }
 
   .auto-modal-body {
-    padding: 16px;
+    padding: 16px 18px;
     display: grid;
     gap: 14px;
   }
@@ -536,39 +509,53 @@
   .auto-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
 
   .auto-choice {
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    padding: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg2);
+    padding: 10px 12px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-md);
+    background: var(--gr-bg-2);
     cursor: pointer;
     min-height: 74px;
+    transition: border-color var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out);
+  }
+
+  .auto-choice:hover { border-color: var(--gr-line-3); }
+
+  .auto-choice:has(input:checked) {
+    border-color: var(--gr-signal-line);
+    background: var(--gr-signal-wash);
+  }
+
+  .auto-choice:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .auto-choice input {
     margin-top: 2px;
+    accent-color: var(--gr-signal);
   }
 
   .auto-choice strong {
     display: block;
-    font-family: var(--display);
-    font-size: 11px;
-    color: var(--text-bright);
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
+    font-weight: 600;
+    color: var(--gr-ink-1);
   }
 
   .auto-choice span {
     display: block;
-    margin-top: 4px;
-    font-size: 10px;
+    margin-top: 3px;
+    font-size: var(--gr-text-xs);
     line-height: 1.4;
-    color: var(--text-dim);
+    color: var(--gr-ink-3);
   }
 
   .auto-field {
@@ -577,9 +564,11 @@
   }
 
   .auto-field label {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent);
+    font-family: var(--gr-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: var(--gr-label-tracking);
+    color: var(--gr-ink-3);
     text-transform: uppercase;
   }
 
@@ -592,20 +581,32 @@
 
   .auto-secondary-btn,
   .auto-primary-btn {
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    background: var(--bg2);
-    color: var(--text);
-    font-family: var(--display);
-    font-size: 11px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    min-height: 34px;
+    padding: 8px 14px;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
+    font-weight: 600;
     cursor: pointer;
   }
 
+  .auto-secondary-btn:hover:not(:disabled) {
+    background: var(--gr-bg-4);
+    border-color: var(--gr-line-3);
+  }
+
   .auto-primary-btn {
-    border-color: var(--accent2);
-    color: var(--accent2);
+    background: var(--gr-signal);
+    border-color: var(--gr-signal);
+    color: var(--gr-signal-ink);
+  }
+
+  .auto-primary-btn:hover:not(:disabled) {
+    background: var(--gr-signal-strong);
+    border-color: var(--gr-signal-strong);
   }
 
   .auto-primary-btn:disabled,
@@ -616,107 +617,67 @@
 
   .auto-hint {
     margin: 0;
-    font-size: 10px;
-    color: var(--text-dim);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-3);
     line-height: 1.45;
+    min-width: 0;
   }
 
+  /* ===== HUB: atalhos de ferramentas (Ghostmap, Cortex, History…) ===== */
   .mitre-map-btn {
     width: 100%;
-    min-height: 54px;
+    min-height: 48px;
     padding: 0;
     border: none;
+    border-radius: var(--gr-radius-md);
     background: transparent;
     cursor: pointer;
     position: relative;
     text-align: left;
     overflow: visible;
-    transition: transform 0.2s ease, filter 0.2s ease;
+    color: inherit;
+    font: inherit;
   }
 
   .mitre-map-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  .mitre-map-btn:focus-visible .mitre-map-btn-skin {
-    box-shadow:
-      0 0 0 2px rgba(0, 212, 255, 0.5),
-      0 4px 24px rgba(0, 0, 0, 0.45);
+    outline: none;
+    box-shadow: var(--gr-focus);
   }
 
   .mitre-map-btn-skin {
     position: relative;
     display: block;
     width: 100%;
-    min-height: 54px;
-    padding: 2px;
-    border-radius: 2px;
-    background: linear-gradient(
-      135deg,
-      rgba(0, 212, 255, 0.35) 0%,
-      rgba(0, 255, 136, 0.12) 40%,
-      rgba(26, 40, 64, 0.9) 55%,
-      rgba(0, 212, 255, 0.2) 100%
-    );
-    box-shadow:
-      0 0 0 1px rgba(0, 212, 255, 0.15),
-      0 4px 24px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    transition: box-shadow 0.25s ease, background 0.25s ease;
+    min-height: 48px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-md);
+    background: var(--gr-bg-2);
+    transition: background-color var(--gr-dur-2) var(--gr-ease-out), border-color var(--gr-dur-2) var(--gr-ease-out);
   }
 
-  .mitre-map-btn-skin::before {
-    content: '';
-    position: absolute;
-    inset: 2px;
-    border-radius: 1px;
-    background:
-      linear-gradient(165deg, rgba(12, 22, 38, 0.98) 0%, rgba(6, 10, 18, 0.99) 45%, rgba(10, 18, 32, 0.97) 100%);
-    pointer-events: none;
-  }
-
-  .mitre-map-btn-shine {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px;
-    background: linear-gradient(
-      105deg,
-      transparent 0%,
-      rgba(0, 212, 255, 0.12) 42%,
-      rgba(0, 255, 136, 0.08) 50%,
-      transparent 58%
-    );
-    transform: translateX(-100%);
-    transition: transform 0.55s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
+  .mitre-map-btn-shine { display: none; }
 
   .mitre-map-btn-inner {
     position: relative;
-    z-index: 2;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 10px 14px 10px 12px;
-    min-height: 50px;
+    gap: 12px;
+    padding: 8px 12px 8px 10px;
+    min-height: 46px;
   }
 
   .mitre-map-btn-icon-wrap {
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--gr-radius-sm);
     display: grid;
     place-items: center;
-    background: radial-gradient(circle at 35% 30%, rgba(0, 212, 255, 0.22), transparent 62%),
-      linear-gradient(160deg, rgba(0, 212, 255, 0.07), rgba(0, 255, 136, 0.05));
-    border: 1px solid rgba(0, 212, 255, 0.4);
-    box-shadow: inset 0 0 18px rgba(0, 212, 255, 0.07), 0 0 14px rgba(0, 212, 255, 0.1);
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
+    color: var(--gr-ink-2);
   }
 
-  /* Ghostmap: riscos / anéis azuis a orbitar o globo */
   .ghostmap-globe-frame {
     position: relative;
     overflow: visible;
@@ -730,85 +691,23 @@
     grid-area: 1 / 1;
   }
 
-  .ghostmap-orbit {
-    pointer-events: none;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 44px;
-    height: 44px;
-    margin: -22px 0 0 -22px;
-    border-radius: 50%;
-    box-sizing: border-box;
-    border: 1.5px solid rgba(0, 212, 255, 0.1);
-    border-top-color: rgba(0, 212, 255, 0.88);
-    border-right-color: rgba(0, 212, 255, 0.35);
-    z-index: 0;
-    will-change: transform;
-    animation: ghostmap-orbit-spin 2.75s linear infinite;
-    filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.35));
-  }
-
-  .ghostmap-orbit--b {
-    width: 52px;
-    height: 52px;
-    margin: -26px 0 0 -26px;
-    border-width: 1px;
-    border-top-color: rgba(130, 220, 255, 0.55);
-    border-right-color: rgba(0, 212, 255, 0.22);
-    border-left-color: rgba(0, 212, 255, 0.08);
-    opacity: 0.9;
-    animation: ghostmap-orbit-spin 4.1s linear infinite reverse;
-    filter: drop-shadow(0 0 5px rgba(0, 180, 255, 0.3));
-  }
-
-  @keyframes ghostmap-orbit-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
+  /* Anéis orbitais decorativos removidos da direção visual. */
+  .ghostmap-orbit { display: none; }
 
   .ghostmap-globe-frame .ghostmap-globe-svg {
     position: relative;
     z-index: 1;
   }
 
-  .mitre-map-btn:hover:not(:disabled) .ghostmap-orbit {
-    animation-duration: 2.05s;
-  }
-
-  .mitre-map-btn:hover:not(:disabled) .ghostmap-orbit--b {
-    animation-duration: 3.1s;
-  }
-
-  .mitre-map-btn--ready:not(:disabled) .ghostmap-orbit {
-    border-top-color: rgba(0, 230, 255, 0.95);
-    box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
-  }
-
-  .mitre-map-btn:disabled .ghostmap-orbit {
-    animation: none;
-    opacity: 0.22;
-    filter: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ghostmap-orbit {
-      animation: none;
-      opacity: 0.35;
-    }
-  }
-
   .mitre-map-btn-svg {
     display: block;
-    width: 24px;
-    height: 24px;
-    color: var(--accent);
-    filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.45));
+    width: 20px;
+    height: 20px;
+    color: var(--gr-ink-2);
   }
 
   .ghostmap-globe-svg .ghg-shade {
-    fill: rgba(6, 10, 18, 0.88);
+    fill: var(--gr-bg-1);
     stroke: currentColor;
     stroke-width: 1;
   }
@@ -816,82 +715,22 @@
   .ghostmap-globe-svg .ghg-line {
     fill: none;
     stroke: currentColor;
-    stroke-width: 0.42;
-    opacity: 0.48;
+    stroke-width: 0.5;
+    opacity: 0.5;
   }
 
   .ghostmap-globe-svg .ghg-accent {
     fill: none;
-    stroke: var(--accent2);
-    stroke-width: 0.65;
-    opacity: 0.58;
+    stroke: var(--gr-signal);
+    stroke-width: 0.8;
+    opacity: 0.75;
   }
 
-  .mitre-map-btn:not(:disabled) .ghostmap-globe-svg .ghg-accent {
-    animation: ghostmap-meridian-shimmer 2.4s ease-in-out infinite;
-  }
-
-  .mitre-map-btn:disabled .ghostmap-globe-svg .ghg-accent {
-    animation: none;
-  }
-
-  @keyframes ghostmap-meridian-shimmer {
-    0%, 100% {
-      opacity: 0.42;
-      stroke: var(--accent2);
-    }
-    50% {
-      opacity: 0.88;
-      stroke: rgba(0, 212, 255, 0.95);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mitre-map-btn:not(:disabled) .ghostmap-globe-svg .ghg-accent {
-      animation: none;
-      opacity: 0.55;
-    }
-  }
-
-  /* Cortex — grafo de conhecimento (violeta), abre cortex.html */
-  .mitre-map-btn.cortex-btn .mitre-map-btn-skin {
-    background: linear-gradient(
-      135deg,
-      rgba(180, 120, 255, 0.36) 0%,
-      rgba(100, 70, 200, 0.14) 42%,
-      rgba(26, 40, 64, 0.9) 58%,
-      rgba(160, 100, 255, 0.2) 100%
-    );
-    box-shadow:
-      0 0 0 1px rgba(150, 110, 255, 0.22),
-      0 4px 24px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .mitre-map-btn.cortex-btn:focus-visible {
-    outline-color: rgba(190, 150, 255, 0.9);
-  }
-  .mitre-map-btn.cortex-btn .mitre-map-btn-icon-wrap {
-    background: radial-gradient(circle at 35% 30%, rgba(210, 170, 255, 0.26), transparent 62%),
-      linear-gradient(160deg, rgba(130, 90, 210, 0.12), rgba(60, 30, 120, 0.08));
-    border-color: rgba(170, 120, 255, 0.42);
-    box-shadow: inset 0 0 18px rgba(130, 90, 200, 0.08), 0 0 14px rgba(120, 70, 200, 0.12);
-  }
-  .mitre-map-btn.cortex-btn .ghostmap-orbit--a {
-    border-top-color: rgba(200, 160, 255, 0.9);
-    border-right-color: rgba(150, 100, 220, 0.38);
-    filter: drop-shadow(0 0 4px rgba(150, 100, 255, 0.32));
-  }
-  .mitre-map-btn.cortex-btn .ghostmap-orbit--b {
-    border-top-color: rgba(140, 200, 255, 0.48);
-    border-right-color: rgba(170, 130, 255, 0.22);
-    filter: drop-shadow(0 0 5px rgba(110, 70, 190, 0.26));
-  }
   .mitre-map-btn.cortex-btn .cortex-svg {
     display: block;
-    width: 24px;
-    height: 24px;
-    color: rgba(200, 165, 255, 0.98);
-    filter: drop-shadow(0 0 6px rgba(160, 100, 255, 0.4));
+    width: 20px;
+    height: 20px;
+    color: var(--gr-ink-2);
   }
   .mitre-map-btn.cortex-btn .cortex-svg .ghb-graph {
     stroke: currentColor;
@@ -901,105 +740,65 @@
     opacity: 0.5;
   }
   .mitre-map-btn.cortex-btn .cortex-svg .ghb-node {
-    fill: rgba(14, 10, 24, 0.95);
+    fill: var(--gr-bg-1);
     stroke-width: 1.05;
   }
   .mitre-map-btn.cortex-btn .cortex-svg .ghb-hub {
-    fill: rgba(10, 8, 18, 0.98);
-    stroke: rgba(126, 232, 192, 0.65);
+    fill: var(--gr-bg-1);
+    stroke: var(--gr-signal);
     stroke-width: 1.15;
   }
-  .mitre-map-btn.history-btn .mitre-map-btn-skin {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 190, 90, 0.28) 0%,
-      rgba(28, 44, 54, 0.92) 54%,
-      rgba(0, 212, 255, 0.15) 100%
-    );
-    box-shadow:
-      0 0 0 1px rgba(255, 190, 90, 0.2),
-      0 4px 24px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .mitre-map-btn.history-btn .mitre-map-btn-icon-wrap {
-    border-color: rgba(255, 190, 90, 0.4);
-    background: radial-gradient(circle at 35% 30%, rgba(255, 190, 90, 0.2), transparent 62%),
-      linear-gradient(160deg, rgba(0, 212, 255, 0.1), rgba(255, 190, 90, 0.08));
-  }
+
   .mitre-map-btn.history-btn .reporte-hub-svg {
-    color: #ffc46b;
-    filter: drop-shadow(0 0 5px rgba(255, 190, 90, 0.35));
+    color: var(--gr-ink-2);
   }
 
-  /* Post-Exploitation — módulos pós-exploração (vermelho/laranja) */
-  .mitre-map-btn.postex-btn .mitre-map-btn-skin {
-    background: linear-gradient(
-      135deg,
-      rgba(255, 51, 102, 0.28) 0%,
-      rgba(20, 14, 24, 0.92) 54%,
-      rgba(255, 120, 40, 0.15) 100%
-    );
-    box-shadow:
-      0 0 0 1px rgba(255, 51, 102, 0.2),
-      0 4px 24px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
-  .mitre-map-btn.postex-btn:focus-visible {
-    outline-color: rgba(255, 51, 102, 0.7);
+  /* Pós-exploração: ferramenta intrusiva — distinguida só pela tinta do ícone. */
+  .mitre-map-btn.postex-btn .postex-svg {
+    color: var(--gr-high);
   }
   .mitre-map-btn.postex-btn .mitre-map-btn-icon-wrap {
-    border-color: rgba(255, 51, 102, 0.4);
-    background: radial-gradient(circle at 35% 30%, rgba(255, 51, 102, 0.2), transparent 62%),
-      linear-gradient(160deg, rgba(255, 120, 40, 0.12), rgba(255, 51, 102, 0.1));
-  }
-  .mitre-map-btn.postex-btn .postex-svg {
-    color: #ff6680;
-    filter: drop-shadow(0 0 5px rgba(255, 51, 102, 0.45));
-  }
-  .mitre-map-btn.postex-btn:hover:not(:disabled) .mitre-map-btn-skin {
-    box-shadow:
-      0 0 0 1px rgba(255, 51, 102, 0.55),
-      0 0 28px rgba(255, 51, 102, 0.22),
-      0 8px 32px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    border-color: rgb(255 143 69 / 28%);
+    background: var(--gr-high-wash);
   }
 
-  /* Reporte — checklist (mesma família Ghostmap/Cortex; fila dedicada abaixo) */
   .hub-actions-wrap {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 10px;
   }
   .auto-rag-status-card {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
     min-height: 44px;
-    padding: 7px 10px;
-    border: 1px solid rgba(0, 212, 255, 0.2);
-    border-radius: 8px;
-    background: rgba(8, 14, 18, 0.78);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    padding: 6px 8px 6px 12px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-md);
+    background: var(--gr-bg-2);
     max-width: 100%;
+    min-width: 0;
   }
   .auto-rag-status-main {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
   }
   .auto-rag-status-title {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    letter-spacing: var(--gr-label-tracking);
+    color: var(--gr-ink-3);
     text-transform: uppercase;
   }
   .auto-rag-status-value {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text-bright);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-sm);
+    color: var(--gr-ink-1);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1007,19 +806,19 @@
   }
   .auto-rag-refresh-btn {
     flex: 0 0 auto;
-    min-height: 30px;
+    min-height: 28px;
     padding: 0 10px;
-    border-radius: 6px;
-    border: 1px solid rgba(0, 255, 136, 0.26);
-    background: rgba(0, 255, 136, 0.08);
-    color: var(--accent);
-    font-family: var(--mono);
-    font-size: 11px;
+    border-radius: var(--gr-radius-sm);
+    border: 1px solid var(--gr-line-2);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
     cursor: pointer;
   }
   .auto-rag-refresh-btn:hover {
-    border-color: rgba(0, 255, 136, 0.46);
-    background: rgba(0, 255, 136, 0.14);
+    border-color: var(--gr-line-3);
+    background: var(--gr-bg-4);
   }
   .hub-actions-row-mitre {
     display: flex;
@@ -1031,13 +830,9 @@
   }
   .reporte-hub-svg {
     display: block;
-    width: 24px;
-    height: 24px;
-    color: var(--accent);
-    filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.45));
-  }
-  .mitre-map-btn.reporte-hub-btn .mitre-map-btn-title {
-    text-shadow: 0 0 22px rgba(0, 255, 136, 0.18);
+    width: 20px;
+    height: 20px;
+    color: var(--gr-ink-2);
   }
 
   .mitre-map-btn-copy {
@@ -1050,223 +845,150 @@
   }
 
   .mitre-map-btn-title {
-    font-family: var(--display);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-bright);
-    line-height: 1.15;
-    text-shadow: 0 0 24px rgba(0, 212, 255, 0.25);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-md);
+    font-weight: 600;
+    color: var(--gr-ink-1);
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mitre-map-btn-aside {
     flex-shrink: 0;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
   }
 
   .mitre-map-btn-live {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    padding: 3px 7px;
-    border: 1px solid rgba(74, 96, 128, 0.5);
-    background: rgba(0, 0, 0, 0.25);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-3);
+    padding: 1px 6px;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-xs);
+    background: transparent;
   }
 
   .mitre-map-btn-live-dot {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
-    background: var(--text-dim);
-    box-shadow: none;
+    background: var(--gr-ink-4);
   }
 
   .mitre-map-btn-arrow {
-    font-size: 18px;
+    font-size: var(--gr-text-md);
     line-height: 1;
-    color: var(--accent);
-    opacity: 0.85;
-    text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    color: var(--gr-ink-3);
+    transition: transform var(--gr-dur-2) var(--gr-ease-out), color var(--gr-dur-2) var(--gr-ease-out);
+  }
+
+  .mitre-map-btn:hover:not(:disabled) .mitre-map-btn-skin {
+    background: var(--gr-bg-3);
+    border-color: var(--gr-line-3);
   }
 
   .mitre-map-btn:hover:not(:disabled) .mitre-map-btn-arrow {
     transform: translate(2px, -2px);
-    opacity: 1;
-  }
-
-  .mitre-map-btn:hover:not(:disabled) .mitre-map-btn-shine {
-    transform: translateX(100%);
-  }
-
-  .mitre-map-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-  }
-
-  .mitre-map-btn:hover:not(:disabled) .mitre-map-btn-skin {
-    box-shadow:
-      0 0 0 1px rgba(0, 212, 255, 0.45),
-      0 0 28px rgba(0, 212, 255, 0.2),
-      0 8px 32px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    color: var(--gr-ink-1);
   }
 
   .mitre-map-btn:active:not(:disabled) {
-    transform: translateY(0) scale(0.992);
+    transform: scale(0.985);
   }
 
   .mitre-map-btn:disabled {
     cursor: not-allowed;
-    filter: grayscale(0.35) brightness(0.88);
-  }
-
-  .mitre-map-btn:disabled .mitre-map-btn-skin {
-    background: linear-gradient(135deg, rgba(60, 70, 86, 0.35), rgba(30, 36, 48, 0.5));
-    box-shadow: 0 0 0 1px rgba(74, 96, 128, 0.25), 0 2px 12px rgba(0, 0, 0, 0.35);
+    opacity: 0.55;
   }
 
   .mitre-map-btn:disabled .mitre-map-btn-title {
-    color: var(--text-dim);
-    text-shadow: none;
-  }
-
-  .mitre-map-btn:disabled .mitre-map-btn-icon-wrap {
-    border-color: rgba(74, 96, 128, 0.45);
-    box-shadow: none;
-    background: rgba(0, 0, 0, 0.2);
+    color: var(--gr-ink-3);
   }
 
   .mitre-map-btn:disabled .mitre-map-btn-svg {
-    color: var(--text-dim);
-    filter: none;
+    color: var(--gr-ink-4);
   }
 
   .mitre-map-btn--ready:not(:disabled) .mitre-map-btn-live {
-    border-color: rgba(0, 255, 136, 0.45);
-    color: var(--accent2);
-    background: rgba(0, 255, 136, 0.06);
+    border-color: var(--gr-signal-line);
+    color: var(--gr-signal);
   }
 
   .mitre-map-btn--ready:not(:disabled) .mitre-map-btn-live-dot {
-    background: var(--accent2);
-    box-shadow: 0 0 10px rgba(0, 255, 136, 0.75);
-    animation: mitre-live-pulse 1.6s ease-in-out infinite;
+    background: var(--gr-signal);
   }
 
-  @keyframes mitre-live-pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.65; transform: scale(0.92); }
-  }
-
-  .mitre-map-btn--ready:not(:disabled) .mitre-map-btn-skin {
-    animation: mitre-ready-glow 3s ease-in-out infinite;
-  }
-
-  @keyframes mitre-ready-glow {
-    0%, 100% {
-      box-shadow:
-        0 0 0 1px rgba(0, 212, 255, 0.25),
-        0 0 18px rgba(0, 255, 136, 0.08),
-        0 4px 24px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-    50% {
-      box-shadow:
-        0 0 0 1px rgba(0, 255, 136, 0.35),
-        0 0 26px rgba(0, 212, 255, 0.15),
-        0 4px 28px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-  }
-
-  @keyframes btnPulse {
-    0%, 100% { box-shadow: 0 0 10px rgba(255,170,0,0.3); }
-    50% { box-shadow: 0 0 25px rgba(255,170,0,0.6); }
-  }
-
-  /* ===== FLOATING GHOST BUTTON ===== */
+  /* ===== GHOST IA (botão flutuante) ===== */
   .ghost-fab {
     position: fixed;
     right: 18px;
-    bottom: 22px;
+    bottom: 20px;
     z-index: 1600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
-    height: 60px;
-    border: 1px solid rgba(0, 212, 255, 0.45);
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--gr-line-2);
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 28% 24%, rgba(232, 251, 255, 0.22), transparent 54%),
-      linear-gradient(145deg, rgba(8, 18, 30, 0.98), rgba(4, 8, 16, 0.98));
-    box-shadow:
-      0 0 0 1px rgba(0, 212, 255, 0.15),
-      0 0 22px rgba(0, 212, 255, 0.2),
-      0 10px 30px rgba(0, 0, 0, 0.5);
-    color: var(--accent);
+    background: var(--gr-bg-2);
+    box-shadow: var(--gr-shadow-2);
+    color: var(--gr-ink-1);
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
   .ghost-fab:hover {
-    transform: translateY(-2px) scale(1.02);
-    border-color: rgba(0, 255, 136, 0.52);
-    box-shadow:
-      0 0 0 1px rgba(0, 255, 136, 0.24),
-      0 0 28px rgba(0, 212, 255, 0.28),
-      0 12px 34px rgba(0, 0, 0, 0.55);
+    background: var(--gr-bg-3);
+    border-color: var(--gr-line-3);
+    transform: translateY(-1px);
   }
   .ghost-fab:active {
-    transform: translateY(0) scale(0.98);
+    transform: scale(var(--gr-press-scale));
   }
   .ghost-fab:focus-visible {
-    outline: 2px solid var(--accent2);
-    outline-offset: 3px;
+    outline: none;
+    box-shadow: var(--gr-focus), var(--gr-shadow-2);
   }
   .ghost-fab svg {
-    width: 31px;
-    height: 34px;
+    width: 24px;
+    height: 26px;
     display: block;
-    filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.45));
   }
   .ghost-fab .ghost-fab-tip {
     position: absolute;
-    right: 70px;
+    right: 58px;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translate(4px, -50%);
     pointer-events: none;
     opacity: 0;
     white-space: nowrap;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: var(--text-bright);
-    background: rgba(8, 14, 24, 0.94);
-    border: 1px solid var(--border-bright);
-    padding: 7px 10px;
-    box-shadow: 0 0 16px rgba(0, 0, 0, 0.45);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 500;
+    color: var(--gr-ink-1);
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    padding: 5px 9px;
+    box-shadow: var(--gr-shadow-2);
+    transition: opacity var(--gr-dur-2) var(--gr-ease-out), transform var(--gr-dur-2) var(--gr-ease-out);
   }
   .ghost-fab:hover .ghost-fab-tip,
   .ghost-fab:focus-visible .ghost-fab-tip {
     opacity: 1;
-    transform: translateY(-50%) translateX(-2px);
+    transform: translate(0, -50%);
   }
 
   @media (max-width: 900px) {
     .ghost-fab {
-      width: 54px;
-      height: 54px;
+      width: 44px;
+      height: 44px;
       right: 12px;
       bottom: 14px;
     }
@@ -1277,248 +999,169 @@
 
   /* ===== MODULES SECTION (TRIAGEM) ===== */
   .modules-section {
-    padding: 18px 20px 22px;
-    border-bottom: 1px solid var(--border);
-    background:
-      radial-gradient(1200px 220px at 50% -40px, rgba(0,212,255,0.05), transparent 60%),
-      linear-gradient(180deg, rgba(8,11,18,0.4), transparent 40%);
+    padding: var(--gr-space-4) var(--gr-space-4) var(--gr-space-5);
+    border-bottom: 1px solid var(--gr-line-1);
     position: relative;
-  }
-
-  .modules-section::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 20px; right: 20px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0.4;
   }
 
   .module-group {
-    margin-bottom: 14px;
-    padding: 12px 12px 10px 14px;
-    border: 1px solid var(--border);
-    border-left: 2px solid var(--border-bright);
-    border-radius: 6px;
-    background: linear-gradient(180deg, rgba(13,18,32,0.55), rgba(8,11,18,0.3));
+    margin-bottom: var(--gr-space-3);
+    padding: 10px 8px 8px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-md);
+    background: var(--gr-bg-2);
     position: relative;
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
-  }
-
-  .module-group:hover {
-    border-left-color: var(--accent);
-    box-shadow: inset 0 0 0 1px rgba(0,212,255,0.05), 0 4px 16px rgba(0,0,0,0.25);
-  }
-
-  .module-group::after {
-    content: '';
-    position: absolute;
-    top: 10px; right: 10px;
-    width: 4px; height: 4px;
-    border-radius: 50%;
-    background: var(--accent2);
-    box-shadow: 0 0 6px var(--accent2);
-    opacity: 0.35;
   }
 
   .module-group-title {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent);
-    letter-spacing: 2.5px;
+    font-family: var(--gr-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gr-ink-3);
+    letter-spacing: var(--gr-label-tracking);
     text-transform: uppercase;
-    margin-bottom: 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px dashed rgba(0,212,255,0.18);
-    text-shadow: 0 0 8px rgba(0,212,255,0.3);
+    margin: 0 4px 6px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--gr-line-1);
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .module-group-title::before {
-    content: '▍';
-    color: var(--accent2);
-    text-shadow: 0 0 6px var(--accent2);
-    font-size: 11px;
-    line-height: 1;
+    line-height: 1.3;
   }
 
   .checkbox-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 8px 6px 10px;
+    min-height: 30px;
+    padding: 5px 8px 5px 10px;
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--gr-radius-sm);
     position: relative;
-    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    transition: background-color var(--gr-dur-2) var(--gr-ease-out);
   }
 
+  /* Trilho de seleção: só aparece em módulos marcados. */
   .checkbox-item::before {
     content: '';
     position: absolute;
-    left: 0; top: 8px; bottom: 8px;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
     width: 2px;
-    background: var(--accent);
+    background: var(--gr-signal);
     border-radius: 2px;
     transform: scaleY(0);
-    transform-origin: center;
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition: transform var(--gr-dur-2) var(--gr-ease-out);
   }
 
   .checkbox-item:hover {
-    color: var(--text-bright);
-    background: rgba(0,212,255,0.04);
-    transform: translateX(2px);
+    background: var(--gr-bg-3);
   }
 
-  .checkbox-item:hover::before { transform: scaleY(1); }
+  .checkbox-item:has(input:checked)::before { transform: scaleY(1); }
 
-  .checkbox-item:has(input:checked) {
-    background: rgba(0,255,136,0.04);
-  }
-
-  .checkbox-item:has(input:checked)::before {
-    transform: scaleY(1);
-    background: var(--accent2);
-    box-shadow: 0 0 8px var(--accent2);
+  .checkbox-item:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .checkbox-item input { display: none; }
 
   .checkbox-box {
-    width: 16px;
-    height: 16px;
-    border: 1px solid var(--border-bright);
-    border-radius: 3px;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--gr-line-3);
+    border-radius: var(--gr-radius-xs);
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    background: rgba(8,11,18,0.6);
-    transition: all 0.2s cubic-bezier(.2,.8,.2,1);
+    background: var(--gr-bg-0);
+    transition: background-color var(--gr-dur-2) var(--gr-ease-out), border-color var(--gr-dur-2) var(--gr-ease-out);
     position: relative;
   }
 
   .checkbox-item:hover .checkbox-box {
-    border-color: var(--accent);
-    box-shadow: 0 0 8px rgba(0,212,255,0.4);
+    border-color: var(--gr-ink-4);
   }
 
   .checkbox-item input:checked ~ .checkbox-box {
-    border-color: var(--accent2);
-    background: rgba(0,255,136,0.18);
-    box-shadow: 0 0 10px rgba(0,255,136,0.45), inset 0 0 6px rgba(0,255,136,0.2);
+    border-color: var(--gr-signal);
+    background: var(--gr-signal);
   }
 
   .checkbox-item input:checked ~ .checkbox-box::after {
     content: '';
     width: 4px;
     height: 8px;
-    border: solid var(--accent2);
+    border: solid var(--gr-signal-ink);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg) translate(-1px, -1px);
     background: transparent;
-    filter: drop-shadow(0 0 3px var(--accent2));
-    animation: checkPop 0.25s cubic-bezier(.2,.9,.3,1.4);
-  }
-
-  @keyframes checkPop {
-    0% { transform: rotate(45deg) scale(0); opacity: 0; }
-    60% { transform: rotate(45deg) scale(1.25); opacity: 1; }
-    100% { transform: rotate(45deg) translate(-1px, -1px) scale(1); opacity: 1; }
   }
 
   .checkbox-text {
-    font-size: 12.5px;
-    color: var(--text);
-    font-family: var(--body);
+    font-size: var(--gr-text-sm);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-sans);
     font-weight: 400;
     line-height: 1.35;
+    min-width: 0;
   }
 
+  .checkbox-item:hover .checkbox-text,
   .checkbox-item input:checked ~ .checkbox-text {
-    color: var(--text-bright);
+    color: var(--gr-ink-1);
   }
 
+  /* Etiqueta de risco: tinta de severidade, sem brilho. */
   .tag {
     margin-left: auto;
-    font-family: var(--mono);
-    font-size: 9px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
     font-weight: 600;
-    padding: 2px 7px;
-    letter-spacing: 1.2px;
-    border-radius: 3px;
+    padding: 1px 6px;
+    letter-spacing: 0.04em;
+    border-radius: var(--gr-radius-xs);
+    border: 1px solid transparent;
     text-transform: uppercase;
     white-space: nowrap;
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    line-height: 1.5;
+    flex-shrink: 0;
   }
-
-  .checkbox-item:hover .tag { transform: translateY(-1px); }
 
   .tag-high {
-    background: linear-gradient(180deg, rgba(255,34,68,0.22), rgba(255,34,68,0.12));
-    color: #ff8095;
-    border: 1px solid rgba(255,34,68,0.45);
-    box-shadow: 0 0 8px rgba(255,34,68,0.18), inset 0 0 4px rgba(255,34,68,0.1);
+    background: var(--gr-crit-wash);
+    color: var(--gr-crit);
+    border-color: rgb(255 90 95 / 24%);
   }
   .tag-med {
-    background: linear-gradient(180deg, rgba(255,136,0,0.22), rgba(255,136,0,0.1));
-    color: #ffb866;
-    border: 1px solid rgba(255,136,0,0.4);
-    box-shadow: 0 0 8px rgba(255,136,0,0.15);
+    background: var(--gr-med-wash);
+    color: var(--gr-med);
+    border-color: rgb(227 194 91 / 22%);
   }
   .tag-low {
-    background: linear-gradient(180deg, rgba(0,232,122,0.18), rgba(0,232,122,0.08));
-    color: #6affb0;
-    border: 1px solid rgba(0,232,122,0.4);
-    box-shadow: 0 0 8px rgba(0,232,122,0.15);
-  }
-
-  /* Variantes adicionais por texto (CRIT/ACT/API/CLI/KALI/NET/OPS/WHOIS+) */
-  .tag[class*="tag-high"][title],
-  .tag-high:where([class]) { /* placeholder for future overrides */ }
-
-  /* Pulse sutil em tags de criticidade máxima (CRIT/ACT) — detectado pelo conteúdo */
-  .checkbox-item input:checked ~ .tag-high {
-    animation: tagPulse 2.6s ease-in-out infinite;
-  }
-
-  @keyframes tagPulse {
-    0%, 100% { box-shadow: 0 0 8px rgba(255,34,68,0.18), inset 0 0 4px rgba(255,34,68,0.1); }
-    50% { box-shadow: 0 0 14px rgba(255,34,68,0.45), inset 0 0 6px rgba(255,34,68,0.2); }
+    background: transparent;
+    color: var(--gr-ink-3);
+    border-color: var(--gr-line-2);
   }
 
   .module-detail-panel {
     display: none;
     position: sticky;
     top: 8px;
-    background: linear-gradient(180deg, rgba(10,14,26,0.96), rgba(5,10,18,0.96));
-    border: 1px solid var(--accent);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 16px;
-    box-shadow: 0 0 24px rgba(0,212,255,0.18), 0 8px 30px rgba(0,0,0,0.5);
+    background: var(--gr-bg-2);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-lg);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--gr-shadow-2);
     z-index: 1;
-    backdrop-filter: blur(6px);
-  }
-
-  .module-detail-panel::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: 12px; right: 12px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent2), transparent);
   }
 
   .module-detail-panel.module-detail-panel-visible {
     display: block;
-    animation: detailIn 0.25s ease-out;
-  }
-
-  @keyframes detailIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+    animation: gr-enter-rise var(--gr-dur-3) var(--gr-ease-out);
   }
 
   .module-detail-header {
@@ -1526,41 +1169,39 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     padding-bottom: 8px;
-    border-bottom: 1px dashed rgba(0,212,255,0.2);
+    border-bottom: 1px solid var(--gr-line-1);
   }
 
   .module-detail-title {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--accent);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    text-shadow: 0 0 8px rgba(0,212,255,0.4);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-md);
+    font-weight: 600;
+    color: var(--gr-ink-1);
+    min-width: 0;
   }
 
   .module-detail-close {
     border: 1px solid transparent;
     background: transparent;
-    color: var(--text-dim);
+    color: var(--gr-ink-3);
     cursor: pointer;
     font-size: 16px;
     line-height: 1;
-    padding: 2px 8px;
-    border-radius: 4px;
-    transition: all 0.18s ease;
+    padding: 3px 8px;
+    border-radius: var(--gr-radius-sm);
   }
 
   .module-detail-close:hover {
-    color: var(--accent3);
-    border-color: rgba(255,51,102,0.4);
-    background: rgba(255,51,102,0.08);
+    color: var(--gr-ink-1);
+    background: var(--gr-bg-3);
+    border-color: var(--gr-line-2);
   }
 
   .module-detail-body {
-    font-size: 12px;
-    color: var(--text);
+    font-size: var(--gr-text-sm);
+    color: var(--gr-ink-2);
     line-height: 1.55;
     min-height: 48px;
   }
@@ -1572,81 +1213,85 @@
   }
 
   .module-detail-action-btn {
-    border: 1px solid var(--accent);
-    background: linear-gradient(180deg, rgba(0,212,255,0.14), rgba(0,212,255,0.06));
-    color: var(--text-bright);
-    padding: 7px 14px;
-    border-radius: 6px;
+    border: 1px solid var(--gr-line-2);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
+    padding: 6px 12px;
+    border-radius: var(--gr-radius-sm);
     cursor: pointer;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    transition: all 0.18s ease;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 600;
   }
 
   .module-detail-action-btn:hover {
-    background: linear-gradient(180deg, rgba(0,212,255,0.25), rgba(0,212,255,0.12));
-    box-shadow: 0 0 14px rgba(0,212,255,0.4);
-    transform: translateY(-1px);
+    background: var(--gr-bg-4);
+    border-color: var(--gr-line-3);
   }
 
   /* ===== GOOGLE HACKING MANUAL ===== */
   .gh-hint {
-    font-size: 11px;
-    color: var(--text-dim);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-3);
     line-height: 1.45;
     margin-bottom: 10px;
   }
 
+  .gh-hint strong { color: var(--gr-ink-2); font-weight: 600; }
+
   .gh-textarea {
     width: 100%;
     min-height: 72px;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    color: var(--text-bright);
-    font-family: var(--mono);
-    font-size: 11px;
-    padding: 10px;
+    background: var(--gr-bg-0);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    padding: 9px 10px;
     resize: vertical;
     outline: none;
     margin-bottom: 10px;
-    line-height: 1.4;
+    line-height: 1.45;
+    transition: border-color var(--gr-dur-2) var(--gr-ease-out), box-shadow var(--gr-dur-2) var(--gr-ease-out);
   }
 
+  .gh-textarea::placeholder { color: var(--gr-ink-4); }
+
   .gh-textarea:focus {
-    border-color: var(--accent);
-    box-shadow: var(--glow);
+    border-color: var(--gr-signal-line);
+    box-shadow: var(--gr-focus);
   }
+
+  .gh-textarea:disabled { cursor: not-allowed; }
 
   /* SQLmap cheatsheet (módulos SQLi) */
   .sqlmap-cmd-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     margin: 2px 0 10px;
   }
   .sqlmap-cmd-row {
     display: grid;
-    grid-template-columns: minmax(64px, 82px) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(64px, 88px) minmax(0, 1fr) auto;
     align-items: stretch;
     gap: 0;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg3);
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-0);
     overflow: hidden;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
   }
   .sqlmap-cmd-label {
-    font-family: var(--mono);
-    font-size: 8px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--text-dim);
+    color: var(--gr-ink-3);
     padding: 8px 6px;
-    border-right: 1px solid var(--border);
-    background: rgba(0, 0, 0, 0.18);
+    border-right: 1px solid var(--gr-line-1);
+    background: var(--gr-bg-2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1656,64 +1301,59 @@
   .sqlmap-cmd-code {
     margin: 0;
     min-width: 0;
-    font-family: var(--mono);
-    font-size: 9px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
     line-height: 1.5;
     padding: 8px 10px;
-    color: var(--text-bright);
+    color: var(--gr-ink-1);
     word-break: break-word;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     background: transparent;
   }
   .sqlmap-cmd-copy {
-    font-family: var(--mono);
-    font-size: 9px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
     font-weight: 600;
     padding: 8px 12px;
     border: none;
-    border-left: 1px solid var(--border);
-    background: rgba(0, 0, 0, 0.22);
-    color: var(--accent2);
+    border-left: 1px solid var(--gr-line-1);
+    background: var(--gr-bg-2);
+    color: var(--gr-ink-2);
     cursor: pointer;
     white-space: nowrap;
     align-self: stretch;
-    transition: background 0.12s, color 0.12s;
   }
   .sqlmap-cmd-copy:hover {
-    background: rgba(0, 232, 122, 0.1);
-    color: var(--accent);
-  }
-  .sqlmap-cmd-copy:active {
-    transform: scale(0.98);
+    background: var(--gr-bg-3);
+    color: var(--gr-signal);
   }
 
   .sqlmap-help-btn {
-    font-family: var(--mono);
-    font-size: 9px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 5px 12px;
-    border: 1px solid var(--border-bright);
-    background: var(--bg3);
-    color: var(--accent);
+    padding: 4px 10px;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-xs);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
 
   .sqlmap-help-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent2);
-    box-shadow: 0 0 12px rgba(0, 212, 255, 0.18);
+    border-color: var(--gr-line-3);
+    background: var(--gr-bg-4);
   }
 
   .prompt-inj-cmd-list .sqlmap-cmd-row {
-    grid-template-columns: minmax(72px, 96px) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(72px, 100px) minmax(0, 1fr) auto;
   }
   .prompt-inj-cmd-list .sqlmap-cmd-label {
-    font-size: 7px;
-    letter-spacing: 0.04em;
+    font-size: var(--gr-text-2xs);
+    letter-spacing: 0.02em;
   }
 
   #promptInjHelpOverlay .prompt-inj-lang--pt {
@@ -1728,30 +1368,27 @@
 
   .prompt-inj-lang-btn {
     position: absolute;
-    top: 10px;
-    right: 46px;
+    top: 12px;
+    right: 48px;
     z-index: 2;
-    padding: 6px 10px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    border: 1px solid var(--border);
-    background: var(--bg3);
-    color: var(--text);
+    height: 28px;
+    padding: 0 10px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    letter-spacing: 0.04em;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-2);
     cursor: pointer;
   }
   .prompt-inj-lang-btn:hover {
-    border-color: var(--accent3);
-    color: var(--accent3);
+    border-color: var(--gr-line-3);
+    color: var(--gr-ink-1);
   }
   .prompt-inj-lang-btn[aria-pressed='true'] {
-    border-color: var(--accent);
-    color: var(--accent2);
-  }
-
-  .sqlmap-help-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    border-color: var(--gr-signal-line);
+    color: var(--gr-signal);
   }
 
   .stabilize-shell-ref-panel {
@@ -1759,14 +1396,14 @@
     max-height: min(440px, 56vh);
     overflow-y: auto;
     padding: 10px 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-0);
   }
   .stabilize-shell-ref-panel .findings-help-section-title {
     margin-top: 14px;
     margin-bottom: 6px;
-    font-size: 10px;
+    font-size: var(--gr-text-2xs);
   }
   .stabilize-shell-ref-panel .findings-help-section-title:first-of-type {
     margin-top: 0;
@@ -1775,13 +1412,16 @@
     margin: 0 0 8px;
     line-height: 1.45;
   }
-  .stabilize-shell-ref-panel kbd {
-    font-family: var(--mono);
-    font-size: 8px;
-    padding: 1px 4px;
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    background: rgba(0, 0, 0, 0.35);
+  .stabilize-shell-ref-panel kbd,
+  kbd {
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    padding: 0 4px;
+    border: 1px solid var(--gr-line-2);
+    border-bottom-width: 2px;
+    border-radius: var(--gr-radius-xs);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
   }
 
   .bounty-context-presets {
@@ -1795,60 +1435,57 @@
 
   .bounty-context-presets > .bounty-context-presets-label {
     flex: 1 1 100%;
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text-dim);
-    letter-spacing: 0.06em;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-3);
     line-height: 1.35;
   }
 
   .bounty-preset-btn {
-    padding: 4px 8px;
-    background: rgba(0, 212, 255, 0.06);
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-xs);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
 
   .bounty-preset-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 0 12px rgba(0, 212, 255, 0.12);
+    border-color: var(--gr-line-3);
+    color: var(--gr-ink-1);
   }
 
   .bounty-context-details {
     margin-bottom: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg2);
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-md);
+    background: var(--gr-bg-2);
   }
 
   .bounty-context-summary {
     list-style: none;
     cursor: pointer;
     padding: 10px 12px;
-    font-family: var(--mono);
-    font-size: 10px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-bright);
+    color: var(--gr-ink-1);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     user-select: none;
-    transition: background 0.15s, border-color 0.15s;
+    border-radius: var(--gr-radius-md);
+    transition: background-color var(--gr-dur-2) var(--gr-ease-out);
   }
 
   .bounty-context-summary-main {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: 1px;
     min-width: 0;
   }
 
@@ -1858,10 +1495,9 @@
 
   .bounty-context-summary::after {
     content: '▸';
-    font-size: 10px;
-    color: var(--accent);
-    opacity: 0.85;
-    transition: transform 0.2s ease;
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-3);
+    transition: transform var(--gr-dur-2) var(--gr-ease-out);
     flex-shrink: 0;
   }
 
@@ -1870,20 +1506,19 @@
   }
 
   .bounty-context-summary:hover {
-    background: rgba(0, 212, 255, 0.06);
+    background: var(--gr-bg-3);
   }
 
   .bounty-context-summary-hint {
     font-weight: 400;
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    color: var(--text-dim);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-3);
     text-transform: none;
   }
 
   .bounty-context-panel-inner {
     padding: 0 12px 12px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--gr-line-1);
   }
 
   .bounty-context-details .gh-textarea {
@@ -1892,94 +1527,98 @@
 
   .gh-open-btn {
     width: 100%;
-    padding: 10px;
+    min-height: 34px;
+    padding: 8px 10px;
     margin-bottom: 12px;
-    background: rgba(0, 212, 255, 0.08);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    font-family: var(--display);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
+    font-weight: 600;
     cursor: pointer;
-    text-transform: uppercase;
-    transition: all 0.2s;
   }
 
   .gh-open-btn:hover {
-    background: rgba(0, 212, 255, 0.15);
-    box-shadow: var(--glow);
+    background: var(--gr-bg-4);
+    border-color: var(--gr-line-3);
   }
 
   .gh-preview {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text-dim);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-3);
     word-break: break-all;
     margin-bottom: 8px;
-    padding: 8px;
-    background: var(--bg2);
-    border: 1px solid var(--border);
+    padding: 7px 9px;
+    background: var(--gr-bg-0);
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
     max-height: 64px;
     overflow-y: auto;
   }
 
-  .gh-preview span { color: var(--accent2); }
+  .gh-preview span { color: var(--gr-ink-1); }
 
   details.gh-operators-details {
-    border: 1px solid var(--border);
-    background: var(--bg2);
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-1);
     margin-top: 4px;
   }
 
   details.gh-operators-details summary {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent);
-    letter-spacing: 1px;
-    padding: 10px 12px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 600;
+    color: var(--gr-ink-2);
+    padding: 9px 12px;
     cursor: pointer;
     list-style: none;
   }
+
+  details.gh-operators-details summary:hover { color: var(--gr-ink-1); }
 
   details.gh-operators-details summary::-webkit-details-marker { display: none; }
 
   .gh-operators-scroll {
     max-height: 280px;
     overflow-y: auto;
-    padding: 0 12px 12px;
-    border-top: 1px solid var(--border);
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--gr-line-1);
   }
 
   .gh-op {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     padding-bottom: 10px;
-    border-bottom: 1px solid rgba(26, 40, 64, 0.6);
+    border-bottom: 1px solid var(--gr-line-1);
   }
 
   .gh-op:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 
   .gh-op-name {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--accent2);
-    margin-bottom: 4px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-signal);
+    margin-bottom: 3px;
   }
 
   .gh-op-desc {
-    font-size: 11px;
-    color: var(--text);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-2);
     line-height: 1.4;
     margin-bottom: 4px;
   }
 
   .gh-op-ex {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text-dim);
-    background: var(--bg3);
-    padding: 6px 8px;
-    border-left: 2px solid var(--accent);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-3);
+    background: var(--gr-bg-0);
+    padding: 5px 8px;
+    border-left: 2px solid var(--gr-line-3);
+    border-radius: 0 var(--gr-radius-xs) var(--gr-radius-xs) 0;
   }
 
   /* ===== MAIN AREA ===== */
@@ -1987,16 +1626,17 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    min-width: 0;
   }
 
-  /* ===== PIPELINE BAR ===== */
+  /* ===== PIPELINE BAR — faixa de estado ===== */
   .pipeline-bar {
-    padding: 8px 20px 10px;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--gr-line-1);
+    background: var(--gr-bg-1);
     display: flex;
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -2009,21 +1649,22 @@
   .pipe-phase {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     flex-shrink: 0;
-    padding: 8px 10px 9px;
-    border: 1px solid var(--border);
-    background: var(--bg2);
+    padding: 6px 8px 7px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-0);
     min-width: 0;
   }
 
   .pipe-phase-label {
-    font-family: var(--mono);
-    font-size: 9px;
-    font-weight: 400;
-    letter-spacing: 2px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    letter-spacing: var(--gr-label-tracking);
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--gr-ink-3);
     white-space: nowrap;
     line-height: 1;
     display: flex;
@@ -2036,13 +1677,13 @@
     flex: 1;
     min-width: 12px;
     height: 1px;
-    background: var(--border);
+    background: var(--gr-line-1);
   }
 
   .pipe-phase-steps {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     flex-wrap: nowrap;
   }
 
@@ -2057,88 +1698,157 @@
     flex-shrink: 0;
   }
 
+  /*
+   * Nó do pipeline. O ::before é o marcador de estado — forma + peso, não só cor:
+   * pendente ○ · em execução ● pulsando · concluído ✓ · falhou × ·
+   * timeout ! · cancelado ■ · pulado – (borda tracejada).
+   */
   .pipe-node {
-    padding: 4px 7px;
-    border: 1px solid var(--border);
-    background: var(--bg3);
-    font-family: var(--mono);
-    font-size: 8.5px;
-    color: var(--text-dim);
-    letter-spacing: 0.8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px 3px 6px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-xs);
+    background: var(--gr-bg-1);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    font-weight: 500;
+    color: var(--gr-ink-3);
+    letter-spacing: 0.02em;
     white-space: nowrap;
-    line-height: 1;
-    transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+    line-height: 16px;
+    transition: border-color var(--gr-dur-2) var(--gr-ease-out), color var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out);
     position: relative;
-    overflow: hidden;
     cursor: default;
   }
 
+  .pipe-node::before {
+    content: '';
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--gr-ink-4);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+
+  /* Grupos: distinção discreta só no estado pendente. */
   .pipe-node[data-pipe-group="attack"] {
-    border-color: rgba(255, 136, 0, 0.35);
-    background: rgba(255, 136, 0, 0.04);
+    border-color: rgb(255 143 69 / 26%);
   }
 
-  .pipe-node[data-pipe-group="agent"] {
-    border-color: rgba(0, 212, 255, 0.28);
-    background: rgba(0, 212, 255, 0.03);
-  }
-
+  .pipe-node[data-pipe-group="agent"],
   .pipe-node[data-pipe-group="report"] {
-    border-color: rgba(0, 255, 136, 0.25);
-    background: rgba(0, 255, 136, 0.03);
+    border-color: var(--gr-line-2);
   }
 
   .pipe-node.active {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: var(--glow);
-    background: rgba(0, 212, 255, 0.06);
+    border-color: var(--gr-signal-line);
+    color: var(--gr-ink-1);
+    background: var(--gr-signal-wash);
   }
 
   .pipe-node.active::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.18), transparent);
-    animation: sweep 1.5s linear infinite;
-  }
-
-  @keyframes sweep {
-    0% { left: -60%; }
-    100% { left: 160%; }
+    background: var(--gr-signal);
+    border-color: var(--gr-signal);
+    animation: gr-pulse-dot 1.1s var(--gr-ease-in-out) infinite;
   }
 
   .pipe-node.done {
-    border-color: var(--accent2);
-    color: var(--accent2);
-    background: rgba(0, 255, 136, 0.05);
+    border-color: var(--gr-line-2);
+    color: var(--gr-ink-1);
+    background: var(--gr-bg-2);
   }
 
-  .pipe-node.done::after {
-    content: ' ✓';
+  .pipe-node.done::before {
+    content: '✓';
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    color: var(--gr-signal);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .pipe-node.failed {
+    border-color: rgb(255 90 95 / 45%);
+    color: var(--gr-crit);
+    background: var(--gr-crit-wash);
+  }
+
+  .pipe-node.failed::before {
+    content: '×';
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    color: var(--gr-crit);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .pipe-node.timeout {
+    border-color: rgb(227 194 91 / 45%);
+    border-style: dotted;
+    color: var(--gr-med);
+    background: var(--gr-med-wash);
+  }
+
+  .pipe-node.timeout::before {
+    content: '!';
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    color: var(--gr-med);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .pipe-node.cancelled {
+    border-color: var(--gr-line-2);
+    color: var(--gr-ink-3);
+    background: transparent;
+    text-decoration: line-through;
+    text-decoration-color: var(--gr-ink-4);
+  }
+
+  .pipe-node.cancelled::before {
+    border: 0;
+    border-radius: 1px;
+    background: var(--gr-ink-3);
   }
 
   .pipe-node.active[data-detail]::after {
-    content: ' ' attr(data-detail);
-    color: var(--text-dim);
-    font-size: 8px;
+    content: attr(data-detail);
+    color: var(--gr-ink-3);
+    font-size: var(--gr-text-2xs);
+    font-weight: 400;
     letter-spacing: 0;
-    opacity: 0.9;
   }
 
-  .pipe-node.skip {
-    opacity: 0.35;
+  .pipe-node.skip,
+  .pipe-node.skipped {
+    color: var(--gr-ink-4);
     border-style: dashed;
+    border-color: var(--gr-line-2);
     background: transparent;
-    font-size: 8px;
+  }
+
+  .pipe-node.skip::before,
+  .pipe-node.skipped::before {
+    width: 7px;
+    height: 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    border-color: var(--gr-ink-4);
   }
 
   .pipe-arrow {
-    color: var(--text-dim);
-    font-size: 8px;
-    opacity: 0.55;
+    color: var(--gr-ink-4);
+    font-size: var(--gr-text-2xs);
     user-select: none;
   }
 
@@ -2146,112 +1856,120 @@
   .content-area {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr 380px;
+    grid-template-columns: minmax(0, 1fr) 380px;
     overflow: hidden;
+    min-height: 0;
   }
 
   /* ===== TERMINAL LOG ===== */
   .terminal {
-    background: var(--bg);
-    border-right: 1px solid var(--border);
+    background: var(--gr-bg-0);
+    border-right: 1px solid var(--gr-line-1);
     overflow-y: auto;
-    padding: 20px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    padding: 14px 20px 20px;
+    min-width: 0;
   }
 
-  .terminal::-webkit-scrollbar { width: 4px; }
-  .terminal::-webkit-scrollbar-thumb { background: var(--border); }
-
   .terminal-header {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text-dim);
-    margin-bottom: 16px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    letter-spacing: var(--gr-label-tracking);
+    text-transform: uppercase;
+    color: var(--gr-ink-3);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gr-line-1);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px;
   }
 
   .term-line {
-    font-family: var(--mono);
-    font-size: 12px;
-    line-height: 1.7;
-    margin-bottom: 2px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-sm);
+    line-height: 1.6;
+    margin-bottom: 1px;
     display: flex;
     gap: 10px;
-    opacity: 0;
-    animation: fadeIn 0.3s forwards;
+    color: var(--gr-ink-2);
+    min-width: 0;
   }
 
-  @keyframes fadeIn {
-    to { opacity: 1; }
+  .term-time {
+    color: var(--gr-ink-3);
+    flex-shrink: 0;
+    font-size: var(--gr-text-xs);
+    font-variant-numeric: tabular-nums;
   }
+  .term-prefix { flex-shrink: 0; font-weight: 600; }
+  .term-msg { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 
-  .term-time { color: var(--text-dim); flex-shrink: 0; font-size: 10px; }
-  .term-prefix { flex-shrink: 0; }
-  .term-msg { word-break: break-all; }
-
-  .term-info .term-prefix { color: var(--accent); }
-  .term-success .term-prefix { color: var(--accent2); }
-  .term-warn .term-prefix { color: var(--accent4); }
-  .term-error .term-prefix { color: var(--accent3); }
-  .term-find .term-prefix { color: #ff88dd; }
-  .term-section { color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+  .term-info .term-prefix { color: var(--gr-low); }
+  .term-success .term-prefix { color: var(--gr-signal); }
+  .term-warn .term-prefix { color: var(--gr-med); }
+  .term-error .term-prefix { color: var(--gr-crit); }
+  .term-error .term-msg { color: var(--gr-ink-1); }
+  .term-find .term-prefix { color: var(--gr-high); }
+  .term-find .term-msg { color: var(--gr-ink-1); }
+  .term-section {
+    color: var(--gr-ink-3);
+    border-top: 1px solid var(--gr-line-1);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
 
   .cursor {
     display: inline-block;
-    width: 8px;
-    height: 12px;
-    background: var(--accent);
-    animation: cursorBlink 1s step-end infinite;
+    width: 7px;
+    height: 13px;
+    background: var(--gr-signal);
+    opacity: 0.7;
     vertical-align: text-bottom;
-  }
-
-  @keyframes cursorBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
   }
 
   /* ===== FINDINGS PANEL ===== */
   .findings-panel {
-    background: var(--bg2);
+    background: var(--gr-bg-1);
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    min-width: 0;
   }
 
-  .findings-panel::-webkit-scrollbar { width: 4px; }
-  .findings-panel::-webkit-scrollbar-thumb { background: var(--border); }
-
   .panel-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gr-line-1);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     position: sticky;
     top: 0;
-    background: var(--bg2);
+    background: var(--gr-bg-1);
     z-index: 5;
   }
 
   .panel-title {
-    font-family: var(--display);
-    font-size: 11px;
-    color: var(--text-bright);
-    letter-spacing: 3px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 600;
+    color: var(--gr-ink-1);
+    letter-spacing: var(--gr-label-tracking);
+    text-transform: uppercase;
   }
 
   .counter {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--accent);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--gr-ink-2);
+    white-space: nowrap;
   }
 
   .filter-tabs {
     display: flex;
-    border-bottom: 1px solid var(--border);
+    gap: 2px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--gr-line-1);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -2259,96 +1977,106 @@
   .filter-tabs::-webkit-scrollbar { display: none; }
 
   .filter-tab {
-    padding: 8px 14px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text-dim);
+    padding: 8px 8px 7px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-3);
     cursor: pointer;
     border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
     white-space: nowrap;
-    transition: all 0.15s;
     flex-shrink: 0;
+    transition: color var(--gr-dur-2) var(--gr-ease-out), border-color var(--gr-dur-2) var(--gr-ease-out);
   }
 
-  .filter-tab:hover { color: var(--text); }
-  .filter-tab.active { color: var(--accent); border-color: var(--accent); }
+  .filter-tab:hover { color: var(--gr-ink-1); }
+  /* Sem troca de peso no ativo: evita deslocar as abas vizinhas. */
+  .filter-tab.active { color: var(--gr-ink-1); border-color: var(--gr-signal); }
 
   .findings-search-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(10, 14, 20, 0.35);
+    border-bottom: 1px solid var(--gr-line-1);
   }
   .findings-search-input {
     flex: 1;
     min-width: 0;
-    padding: 7px 9px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 10px;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-0);
+    color: var(--gr-ink-1);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
     outline: none;
   }
-  .findings-search-input:focus { border-color: var(--accent); }
+  .findings-search-input::placeholder { color: var(--gr-ink-4); }
+  .findings-search-input:focus { border-color: var(--gr-signal-line); box-shadow: var(--gr-focus); }
   .findings-search-clear {
-    padding: 7px 10px;
-    font-size: 9px;
-    border: 1px solid rgba(255, 102, 136, 0.5);
-    color: #ff9ab0;
-    background: rgba(255, 102, 136, 0.08);
+    height: 30px;
+    padding: 0 10px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-sm);
+    color: var(--gr-ink-2);
+    background: var(--gr-bg-3);
+    cursor: pointer;
+    white-space: nowrap;
   }
   .findings-search-clear:hover {
-    border-color: #ff6688;
-    color: #ffd3de;
-    background: rgba(255, 102, 136, 0.16);
+    border-color: var(--gr-line-3);
+    color: var(--gr-ink-1);
+    background: var(--gr-bg-4);
   }
   .findings-search-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
     padding: 0 12px 10px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(10, 14, 20, 0.35);
+    border-bottom: 1px solid var(--gr-line-1);
   }
   .findings-search-chip {
-    padding: 4px 8px;
-    border: 1px solid var(--border);
-    background: var(--bg2);
-    color: var(--text-dim);
-    font-family: var(--mono);
-    font-size: 9px;
+    padding: 2px 8px;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-xs);
+    background: var(--gr-bg-2);
+    color: var(--gr-ink-3);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
     cursor: pointer;
     user-select: none;
   }
   .findings-search-chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--gr-line-3);
+    color: var(--gr-ink-1);
   }
   .findings-search-chip.is-active {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(0, 212, 255, 0.12);
+    border-color: var(--gr-signal-line);
+    color: var(--gr-signal);
+    background: var(--gr-signal-wash);
   }
 
   .panel-title-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
   }
 
   .findings-help-trigger {
     width: 22px;
     height: 22px;
     box-sizing: border-box;
-    border-radius: 0;
-    border: 1px solid var(--border-bright);
-    background: var(--panel);
-    color: var(--red);
-    font-family: var(--mono);
-    font-size: 13px;
+    border-radius: var(--gr-radius-xs);
+    border: 1px solid var(--gr-line-2);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -2357,18 +2085,12 @@
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
 
   .findings-help-trigger:hover {
-    border-color: var(--red);
-    color: #ff5566;
-    box-shadow: 0 0 12px rgba(255, 34, 68, 0.25);
-  }
-
-  .findings-help-trigger:focus-visible {
-    outline: 2px solid var(--red);
-    outline-offset: 2px;
+    border-color: var(--gr-line-3);
+    background: var(--gr-bg-4);
+    color: var(--gr-ink-1);
   }
 
   .findings-help-overlay {
@@ -2376,8 +2098,7 @@
     position: fixed;
     inset: 0;
     z-index: 20000;
-    background: rgba(2, 4, 10, 0.82);
-    backdrop-filter: blur(4px);
+    background: var(--gr-overlay);
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -2386,6 +2107,7 @@
 
   .findings-help-overlay.is-open {
     display: flex;
+    animation: gr-enter-fade var(--gr-dur-2) var(--gr-ease-out);
   }
 
   .findings-help-dialog {
@@ -2395,59 +2117,62 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: var(--bg2);
-    border: 1px solid var(--border-bright);
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), var(--glow);
+    background: var(--gr-bg-1);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-lg);
+    box-shadow: var(--gr-shadow-3);
+    animation: gr-enter-pop var(--gr-dur-3) var(--gr-ease-out);
   }
 
   .findings-help-dialog-head {
-    padding: 16px 44px 12px 18px;
-    border-bottom: 1px solid var(--border);
+    padding: 16px 52px 12px 18px;
+    border-bottom: 1px solid var(--gr-line-1);
     flex-shrink: 0;
   }
 
   .findings-help-dialog h2 {
     margin: 0;
-    font-family: var(--display);
-    font-size: 12px;
-    letter-spacing: 3px;
-    color: var(--text-bright);
+    font-family: var(--gr-font-display);
+    font-size: var(--gr-text-lg);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--gr-ink-1);
   }
 
   .findings-help-intro {
-    margin: 8px 0 0 0;
-    font-size: 11px;
-    color: var(--text-dim);
-    line-height: 1.45;
+    margin: 6px 0 0 0;
+    font-size: var(--gr-text-sm);
+    color: var(--gr-ink-3);
+    line-height: 1.5;
   }
 
   .findings-help-close {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--border);
-    background: var(--bg3);
-    color: var(--text);
-    font-size: 20px;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid transparent;
+    border-radius: var(--gr-radius-sm);
+    background: transparent;
+    color: var(--gr-ink-3);
+    font-size: 18px;
     line-height: 1;
     cursor: pointer;
     display: grid;
     place-items: center;
-    font-family: var(--mono);
+    font-family: var(--gr-font-sans);
   }
 
   .findings-help-close:hover {
-    border-color: var(--accent3);
-    color: var(--accent3);
+    border-color: var(--gr-line-2);
+    background: var(--gr-bg-3);
+    color: var(--gr-ink-1);
   }
 
   .findings-help-scroll {
     overflow-y: auto;
     padding: 12px 18px 20px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
   }
 
   .findings-help-dl {
@@ -2455,10 +2180,10 @@
   }
 
   .findings-help-dl dt {
-    font-family: var(--mono);
-    color: var(--accent);
-    font-size: 10px;
-    letter-spacing: 0.5px;
+    font-family: var(--gr-font-mono);
+    color: var(--gr-ink-1);
+    font-size: var(--gr-text-xs);
+    font-weight: 600;
     margin-top: 14px;
   }
 
@@ -2467,39 +2192,41 @@
   }
 
   .findings-help-dl dd {
-    margin: 5px 0 0 0;
+    margin: 4px 0 0 0;
     padding: 0;
-    color: var(--text);
-    font-size: 12px;
-    line-height: 1.5;
-    opacity: 0.92;
+    color: var(--gr-ink-2);
+    font-size: var(--gr-text-sm);
+    line-height: 1.55;
   }
 
   .findings-help-section-title {
-    margin: 22px 0 0 0;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
-    font-family: var(--display);
+    margin: 20px 0 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--gr-line-1);
+    font-family: var(--gr-font-sans);
     font-size: 11px;
-    letter-spacing: 2px;
-    color: var(--accent2);
+    font-weight: 600;
+    letter-spacing: var(--gr-label-tracking);
+    text-transform: uppercase;
+    color: var(--gr-ink-3);
   }
 
   .findings-help-section-intro {
-    margin: 8px 0 0 0;
-    font-size: 11px;
-    color: var(--text-dim);
-    line-height: 1.45;
+    margin: 6px 0 0 0;
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-3);
+    line-height: 1.5;
   }
 
-  .findings-list { padding: 12px; }
+  .findings-list { padding: 10px 12px; }
 
   .finding-card {
-    border: 1px solid var(--border);
-    margin-bottom: 8px;
-    padding: 12px;
-    background: var(--bg3);
-    transition: border-color 0.2s;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    margin-bottom: 6px;
+    padding: 10px 12px 10px 14px;
+    background: var(--gr-bg-2);
+    transition: border-color var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out);
     cursor: pointer;
     position: relative;
     overflow: hidden;
@@ -2510,63 +2237,60 @@
     position: absolute;
     left: 0; top: 0; bottom: 0;
     width: 3px;
+    background: var(--gr-line-2);
   }
 
-  .finding-card.prio-high::before { background: var(--red); }
-  .finding-card.prio-med::before { background: var(--orange); }
-  .finding-card.prio-low::before { background: var(--green); }
+  .finding-card.prio-high::before { background: var(--gr-crit); }
+  .finding-card.prio-med::before { background: var(--gr-med); }
+  .finding-card.prio-low::before { background: var(--gr-low); }
 
   .finding-card.finding-hpt {
-    border-color: rgba(255, 120, 160, 0.45);
-    box-shadow: inset 0 0 0 1px rgba(255, 80, 120, 0.12);
+    border-color: rgb(255 90 95 / 30%);
   }
   .finding-card.finding-hpt::before {
-    background: linear-gradient(180deg, #ff5588, #ffaa66);
+    background: var(--gr-crit);
     width: 4px;
   }
 
-  .finding-hpt-badge {
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: 1px;
+  .finding-hpt-badge,
+  .finding-manual-val-badge,
+  .finding-vigolium-badge {
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 2px;
-    color: #ffb3c9;
-    border: 1px solid rgba(255, 120, 150, 0.5);
-    background: rgba(255, 60, 100, 0.12);
+    padding: 0 6px;
+    line-height: 1.6;
+    border-radius: var(--gr-radius-xs);
+    border: 1px solid transparent;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .finding-hpt-badge {
+    color: var(--gr-crit);
+    border-color: rgb(255 90 95 / 30%);
+    background: var(--gr-crit-wash);
   }
 
   .finding-manual-val-badge {
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 2px;
-    color: rgba(0, 255, 180, 0.95);
-    border: 1px solid rgba(0, 255, 136, 0.45);
-    background: rgba(0, 255, 136, 0.1);
-    flex-shrink: 0;
+    color: var(--gr-signal);
+    border-color: var(--gr-signal-line);
+    background: var(--gr-signal-wash);
   }
 
   .finding-vigolium-badge {
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 2px;
-    color: #66ccff;
-    border: 1px solid rgba(100, 200, 255, 0.45);
-    background: rgba(100, 200, 255, 0.1);
-    flex-shrink: 0;
+    color: var(--gr-ink-2);
+    border-color: var(--gr-line-2);
+    background: var(--gr-bg-3);
   }
 
   .vigolium-tool-panel {
     margin-top: 8px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-sm);
+    background: var(--gr-bg-1);
     padding: 8px;
   }
 
@@ -2578,151 +2302,148 @@
   }
 
   .vigolium-health-item {
-    border: 1px solid var(--border);
-    background: rgba(0, 0, 0, 0.18);
-    padding: 6px;
-    font-family: var(--mono);
-    font-size: 9px;
-    line-height: 1.35;
+    border: 1px solid var(--gr-line-1);
+    border-radius: var(--gr-radius-xs);
+    background: var(--gr-bg-0);
+    padding: 6px 7px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-2);
+    line-height: 1.4;
   }
 
   .vigolium-health-item.ok {
-    color: var(--accent2);
-    border-color: rgba(0, 255, 136, 0.32);
-    background: rgba(0, 255, 136, 0.06);
+    color: var(--gr-signal);
+    border-color: var(--gr-signal-line);
+    background: var(--gr-signal-wash);
   }
 
   .vigolium-health-item.missing {
-    color: var(--accent4);
-    border-color: rgba(255, 180, 70, 0.32);
-    background: rgba(255, 180, 70, 0.06);
+    color: var(--gr-med);
+    border-color: rgb(227 194 91 / 30%);
+    background: var(--gr-med-wash);
   }
 
   .finding-comp-score {
     margin-left: 6px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text-dim);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--gr-ink-3);
     cursor: help;
-    border-bottom: 1px dotted var(--border-bright);
+    border-bottom: 1px dotted var(--gr-line-3);
   }
 
-  .finding-card:hover { border-color: var(--border-bright); }
+  .finding-card:hover { border-color: var(--gr-line-3); background: var(--gr-bg-3); }
 
   .finding-top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
     margin-bottom: 6px;
+    min-width: 0;
   }
 
+  /* Tipo de achado: categoria, não severidade — etiqueta neutra. */
   .finding-type {
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 2px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 1px 6px;
+    padding: 0 6px;
+    line-height: 1.6;
+    border-radius: var(--gr-radius-xs);
+    color: var(--gr-ink-2);
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
   }
 
-  .type-subdomain { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
-  .type-endpoint { background: rgba(255,136,0,0.1); color: var(--orange); border: 1px solid rgba(255,136,0,0.3); }
-  .type-param { background: rgba(255,34,68,0.1); color: var(--red); border: 1px solid rgba(255,34,68,0.3); }
-  .type-secret { background: rgba(255,51,102,0.15); color: #ff66aa; border: 1px solid rgba(255,51,102,0.4); }
-  .type-js { background: rgba(255,218,0,0.1); color: #ffd700; border: 1px solid rgba(255,218,0,0.3); }
-  .type-dork { background: rgba(0,255,136,0.1); color: var(--accent2); border: 1px solid rgba(0,255,136,0.3); }
-  .type-tech { background: rgba(180,100,255,0.1); color: #c87aff; border: 1px solid rgba(180,100,255,0.3); }
-  .type-nmap { background: rgba(100,200,255,0.1); color: #66ccff; border: 1px solid rgba(100,200,255,0.35); }
-  .type-exploit { background: rgba(255,80,120,0.15); color: #ff6b9d; border: 1px solid rgba(255,80,120,0.4); }
-  .type-cve, .type-cve_match, .type-cve_candidate { background: rgba(255,70,70,0.14); color: #ff8a8a; border: 1px solid rgba(255,70,70,0.38); }
-  .type-cve_backport_context { background: rgba(220,180,100,0.12); color: #e8c47a; border: 1px solid rgba(220,180,100,0.35); }
-  .type-http3 { background: rgba(80,190,255,0.12); color: #76d7ff; border: 1px solid rgba(80,190,255,0.35); }
-  .type-panel { background: rgba(255,180,80,0.12); color: #ffbf75; border: 1px solid rgba(255,180,80,0.35); }
-  .type-nuclei { background: rgba(255,140,0,0.12); color: #ffaa55; border: 1px solid rgba(255,140,0,0.35); }
-  .type-wpscan { background: rgba(130,180,255,0.10); color: #7aaeff; border: 1px solid rgba(130,180,255,0.35); }
-  .type-dalfox { background: rgba(255,90,120,0.12); color: #ff7aa0; border: 1px solid rgba(255,90,120,0.35); }
-  .type-whois { background: rgba(180,160,255,0.10); color: #b8a6ff; border: 1px solid rgba(180,160,255,0.35); }
-  .type-xss { background: rgba(255,0,80,0.12); color: #ff4d88; border: 1px solid rgba(255,0,80,0.35); }
-  .type-sqli { background: rgba(255,60,0,0.10); color: #ff7755; border: 1px solid rgba(255,60,0,0.35); }
-  .type-security { background: rgba(0,200,180,0.1); color: #55ddcc; border: 1px solid rgba(0,200,180,0.35); }
-  .type-tls { background: rgba(120,160,255,0.1); color: #88aaff; border: 1px solid rgba(120,160,255,0.35); }
-  .type-rdap { background: rgba(160,160,200,0.12); color: #b8b8d8; border: 1px solid rgba(160,160,200,0.35); }
-  .type-intel { background: rgba(100,140,120,0.12); color: #88bbaa; border: 1px solid rgba(100,140,120,0.35); }
+  .type-subdomain, .type-endpoint, .type-param, .type-js, .type-dork, .type-tech,
+  .type-nmap, .type-http3, .type-panel, .type-nuclei, .type-wpscan, .type-dalfox,
+  .type-whois, .type-security, .type-tls, .type-rdap, .type-intel,
+  .type-cve_backport_context {
+    color: var(--gr-ink-2);
+    background: var(--gr-bg-3);
+    border-color: var(--gr-line-2);
+  }
+
+  /* Categorias que, por si, carregam exposição: tinta mais forte, ainda sem cor de alarme. */
+  .type-secret, .type-exploit, .type-xss, .type-sqli,
+  .type-cve, .type-cve_match, .type-cve_candidate {
+    color: var(--gr-ink-1);
+    background: var(--gr-bg-4);
+    border-color: var(--gr-line-3);
+  }
 
   .finding-score {
     margin-left: auto;
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: bold;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
-  .score-high { color: var(--red); }
-  .score-med { color: var(--orange); }
-  .score-low { color: var(--green); }
+  .score-high { color: var(--gr-crit); }
+  .score-med { color: var(--gr-med); }
+  .score-low { color: var(--gr-low); }
 
   .finding-value {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-bright);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-1);
+    overflow-wrap: anywhere;
     word-break: break-all;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
+    line-height: 1.45;
   }
 
   .finding-meta {
-    font-size: 11px;
-    color: var(--text-dim);
+    font-size: var(--gr-text-xs);
+    color: var(--gr-ink-3);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
   }
 
-  .finding-owasp {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
-  }
-  .owasp-tag {
-    font-size: 9px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(100, 200, 255, 0.1);
-    border: 1px solid rgba(100, 200, 255, 0.32);
-    color: #9fd4ff;
-    font-family: var(--mono);
-    cursor: default;
-  }
-
+  .finding-owasp,
   .finding-mitre {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
     margin-top: 6px;
   }
+  .owasp-tag,
   .mitre-tag {
-    font-size: 9px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(230, 160, 80, 0.12);
-    border: 1px solid rgba(230, 170, 90, 0.38);
-    color: #e8c49a;
-    font-family: var(--mono);
+    font-size: var(--gr-text-2xs);
+    padding: 0 6px;
+    line-height: 1.6;
+    border-radius: var(--gr-radius-xs);
+    background: transparent;
+    border: 1px solid var(--gr-line-2);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-mono);
     cursor: default;
   }
 
   .finding-provenance {
     margin-top: 8px;
-    padding: 8px 10px;
-    border-left: 2px solid rgba(100, 180, 200, 0.45);
-    background: rgba(30, 40, 50, 0.35);
-    border-radius: 0 4px 4px 0;
-    font-size: 10px;
+    padding: 7px 10px;
+    border-left: 2px solid var(--gr-line-3);
+    background: var(--gr-bg-1);
+    border-radius: 0 var(--gr-radius-xs) var(--gr-radius-xs) 0;
+    font-size: var(--gr-text-xs);
     line-height: 1.45;
-    color: var(--text-dim);
+    color: var(--gr-ink-3);
   }
   .finding-provenance-label {
-    font-family: var(--mono);
-    font-size: 9px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: rgba(120, 200, 210, 0.85);
-    margin-bottom: 3px;
+    letter-spacing: var(--gr-label-tracking);
+    color: var(--gr-ink-3);
+    margin-bottom: 2px;
   }
   .finding-provenance-label + .finding-provenance-text {
     margin-bottom: 8px;
@@ -2731,52 +2452,56 @@
     margin-bottom: 0;
   }
   .finding-provenance-text strong {
-    color: var(--text-bright);
+    color: var(--gr-ink-1);
     font-weight: 600;
   }
 
   .finding-risk {
     margin-top: 8px;
-    padding: 8px 10px;
-    border-left: 2px solid rgba(255, 204, 102, 0.5);
-    background: rgba(255, 204, 102, 0.055);
-    border-radius: 0 4px 4px 0;
-    color: var(--text-dim);
-    font-size: 10px;
+    padding: 7px 10px;
+    border-left: 2px solid var(--gr-med);
+    background: var(--gr-med-wash);
+    border-radius: 0 var(--gr-radius-xs) var(--gr-radius-xs) 0;
+    color: var(--gr-ink-2);
+    font-size: var(--gr-text-xs);
     line-height: 1.45;
   }
 
   .finding-risk strong {
-    color: var(--accent3);
+    color: var(--gr-ink-1);
     font-weight: 700;
   }
 
   .finding-actions {
     margin-top: 8px;
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .find-btn {
+    min-height: 26px;
     padding: 3px 10px;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    font-family: var(--mono);
-    font-size: 10px;
+    background: var(--gr-bg-3);
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-xs);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s;
   }
 
-  .find-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .find-btn:hover:not(:disabled) { border-color: var(--gr-line-3); color: var(--gr-ink-1); background: var(--gr-bg-4); }
+  .find-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* ===== STATS BAR ===== */
   .stats-bar {
-    padding: 10px 20px;
-    border-top: 1px solid var(--border);
-    background: var(--bg2);
+    padding: 8px 16px;
+    border-top: 1px solid var(--gr-line-1);
+    background: var(--gr-bg-1);
     display: flex;
-    gap: 24px;
+    gap: 20px;
     align-items: center;
     flex-shrink: 0;
     overflow-x: auto;
@@ -2784,60 +2509,64 @@
 
   .stat {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: baseline;
+    gap: 7px;
     flex-shrink: 0;
   }
 
   .stat-label {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text-dim);
-    letter-spacing: 2px;
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-2xs);
+    font-weight: 600;
+    color: var(--gr-ink-3);
+    letter-spacing: var(--gr-label-tracking);
     text-transform: uppercase;
   }
 
   .stat-val {
-    font-family: var(--mono);
-    font-size: 16px;
-    font-weight: bold;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--gr-ink-1);
   }
 
-  .sv-blue { color: var(--accent); }
-  .sv-green { color: var(--accent2); }
-  .sv-red { color: var(--red); }
-  .sv-orange { color: var(--orange); }
+  /* Contagens neutras; só "secrets" e "alto risco" carregam severidade. */
+  .sv-blue, .sv-green, .sv-orange { color: var(--gr-ink-1); }
+  .sv-red { color: var(--gr-crit); }
 
   /* ===== EXPORT SECTION ===== */
   .export-section {
-    padding: 10px 20px;
-    border-top: 1px solid var(--border);
+    padding: 8px 16px;
+    border-top: 1px solid var(--gr-line-1);
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px;
     flex-shrink: 0;
   }
 
   .export-btn {
-    padding: 6px 16px;
+    min-height: 26px;
+    padding: 3px 9px;
     background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 2px;
+    border: 1px solid var(--gr-line-2);
+    border-radius: var(--gr-radius-xs);
+    color: var(--gr-ink-2);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-xs);
+    font-weight: 500;
     cursor: pointer;
-    transition: all 0.15s;
-    text-transform: uppercase;
+    white-space: nowrap;
   }
 
-  .export-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .export-btn:hover:not(:disabled) { border-color: var(--gr-line-3); color: var(--gr-ink-1); background: var(--gr-bg-3); }
+  .export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .find-btn.dismiss-fp {
-    border-color: var(--text-dim);
-    color: var(--text-dim);
-    font-size: 10px;
+    background: transparent;
+    color: var(--gr-ink-3);
   }
-  .find-btn.dismiss-fp:hover { border-color: var(--accent3); color: var(--accent3); }
+  .find-btn.dismiss-fp:hover { border-color: rgb(255 90 95 / 40%); color: var(--gr-crit); background: transparent; }
 
   /* ===== EMPTY STATE ===== */
   .empty-state {
@@ -2846,25 +2575,28 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    color: var(--text-dim);
-    gap: 16px;
-    padding: 40px;
+    color: var(--gr-ink-3);
+    gap: 14px;
+    padding: 40px 20px;
     text-align: center;
   }
 
   .empty-ascii {
-    font-family: var(--mono);
+    font-family: var(--gr-font-mono);
     font-size: 10px;
-    line-height: 1.4;
-    color: #1a2840;
+    line-height: 1.3;
+    color: var(--gr-line-3);
     white-space: pre;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .empty-msg {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 2px;
-    color: var(--text-dim);
+    font-family: var(--gr-font-sans);
+    font-size: var(--gr-text-sm);
+    line-height: 1.5;
+    max-width: 44ch;
+    color: var(--gr-ink-3);
   }
 
   /* ===== PROGRESS ===== */
@@ -2873,52 +2605,57 @@
   }
 
   .progress-bar {
-    height: 2px;
-    background: var(--border);
+    height: 3px;
+    background: var(--gr-line-1);
+    border-radius: 999px;
     position: relative;
     overflow: hidden;
   }
 
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    transition: width 0.5s ease;
+    background: var(--gr-signal);
+    border-radius: 999px;
     position: relative;
   }
 
-  .progress-fill::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    background: var(--accent2);
-    border-radius: 50%;
-    box-shadow: var(--glow2);
-  }
-
   .progress-pct {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent);
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--gr-ink-2);
     text-align: right;
     margin-top: 4px;
   }
 
   .progress-detail {
-    margin-top: 6px;
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--text-dim);
-    line-height: 1.35;
+    margin-top: 4px;
+    font-family: var(--gr-font-mono);
+    font-size: var(--gr-text-2xs);
+    color: var(--gr-ink-3);
+    line-height: 1.4;
     word-break: break-word;
   }
 
   /* Scrollbar base */
   .sidebar, .terminal, .findings-panel {
     scrollbar-gutter: stable;
+  }
+
+  /* ===== RESPONSIVO ===== */
+  @media (max-width: 1280px) {
+    .app { grid-template-columns: 300px minmax(0, 1fr); }
+    .content-area { grid-template-columns: minmax(0, 1fr) 340px; }
+    .header-status { gap: var(--gr-space-2); }
+    /* Exportações quebram linha em vez de rolar para fora da vista. */
+    .stats-bar { flex-wrap: wrap; row-gap: 6px; overflow-x: visible; }
+  }
+
+  @media (max-width: 1024px) {
+    .app { grid-template-columns: 272px minmax(0, 1fr); }
+    .content-area { grid-template-columns: minmax(0, 1fr) 300px; }
+    .terminal { padding: 12px 14px 16px; }
+    .stats-bar { gap: 14px; }
   }
 </style>
 </head>
@@ -2931,20 +2668,20 @@
       <svg viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" width="34" height="36" focusable="false">
         <defs>
           <linearGradient id="grLogoGhostGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e8fbff" />
-            <stop offset="45%" stop-color="#5ee0ff" />
-            <stop offset="100%" stop-color="#00a8d4" />
+            <stop offset="0%" stop-color="#ecebe6" />
+            <stop offset="45%" stop-color="#c9c8c1" />
+            <stop offset="100%" stop-color="#9a9992" />
           </linearGradient>
           <linearGradient id="grLogoGhostSheen" x1="15%" y1="0%" x2="75%" y2="85%">
             <stop offset="0%" stop-color="rgba(255,255,255,0.38)" />
             <stop offset="45%" stop-color="rgba(255,255,255,0)" />
-            <stop offset="100%" stop-color="rgba(0,45,70,0.22)" />
+            <stop offset="100%" stop-color="rgba(0,0,0,0.22)" />
           </linearGradient>
         </defs>
         <g class="ghost-anim">
           <path
             fill="url(#grLogoGhostGrad)"
-            stroke="rgba(0,212,255,0.45)"
+            stroke="rgba(236,235,230,0.28)"
             stroke-width="0.55"
             d="M 24 5 C 13 5 5 13.5 5 24.5 V 40 Q 8.5 36.5 12 40 Q 15.5 36.5 19 40 Q 22.5 36.5 26 40 Q 29.5 36.5 33 40 Q 36.5 36.5 40 40 Q 43.5 36.5 43 40 V 24.5 C 43 13.5 35 5 24 5 Z"
           />
@@ -2989,11 +2726,11 @@
           <button type="button" class="sidebar-doc-btn" onclick="openComoUsarPage()" title="Abrir guia completo atualizado">Como usar</button>
         </div>
       </div>
-      <div id="fileModeWarn" style="display:none;margin-bottom:12px;padding:10px;border:1px solid var(--accent4);background:rgba(255,170,0,0.08);font-family:var(--mono);font-size:10px;color:var(--accent4);line-height:1.45">
+      <div id="fileModeWarn" style="display:none;margin-bottom:12px;padding:10px;border:1px solid var(--accent4);background:var(--gr-med-wash);font-family:var(--mono);font-size:10.5px;color:var(--accent4);line-height:1.45">
         Abriste o HTML pelo <strong>disco</strong> (file://). O histórico e o recon usam o servidor em <span id="fileModeApiUrl">http://127.0.0.1:3847</span> — corre <code style="color:var(--text-bright)">npm start</code>. Melhor: abre <a id="fileModeOpenLink" href="#" style="color:var(--accent)">http://127.0.0.1:3847</a> no browser.
       </div>
       <div class="section-label">Projeto (pasta local)</div>
-      <p style="font-size:9px;color:var(--text-dim);margin:0 0 8px;line-height:1.45">Opcional. Com nome preenchido, grava também em <code style="color:var(--accent)">escopo/{nome}/{domínio}/ghostrecon.db</code> (pasta <code>escopo/</code> ignorada no git; corpus + runs), além do Supabase/Postgres se estiverem configurados.</p>
+      <p style="font-size:10.5px;color:var(--text-dim);margin:0 0 8px;line-height:1.45">Opcional. Com nome preenchido, grava também em <code style="color:var(--accent)">escopo/{nome}/{domínio}/ghostrecon.db</code> (pasta <code>escopo/</code> ignorada no git; corpus + runs), além do Supabase/Postgres se estiverem configurados.</p>
       <div class="input-wrap">
         <span class="input-prefix">#</span>
         <input class="domain-input" id="projectNameInput" type="text" placeholder="nome_cliente" autocomplete="off" spellcheck="false">
@@ -3006,15 +2743,15 @@
           </span>
         </summary>
         <div class="bounty-context-panel-inner">
-          <p class="gh-hint" style="font-size:9px;margin:10px 0 8px;line-height:1.45">
+          <p class="gh-hint" style="font-size:10.5px;margin:10px 0 8px;line-height:1.45">
             O <strong>ID de engagement</strong> é opcional no RUN manual. Quando informado, aplica ROE, janela, exclusões e allowlist; módulos intrusivos continuam exigindo a confirmação do plano exato.
             OPSEC e contexto de bug bounty ficam exclusivamente no <strong>Modo Auto</strong>.
           </p>
-          <div class="section-label" style="font-size:10px;margin-top:4px">Engagement ID</div>
+          <div class="section-label" style="font-size:10.5px;margin-top:4px">Engagement ID</div>
           <input id="engagementIdInput" class="domain-input" type="text" placeholder="uuid ou id do engagement" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
-          <div class="section-label" style="font-size:10px;margin-top:8px">Operador (watermark / auditoria)</div>
+          <div class="section-label" style="font-size:10.5px;margin-top:8px">Operador (watermark / auditoria)</div>
           <input id="engagementOperatorInput" class="domain-input" type="text" placeholder="handle ou identificador curto" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
-          <div class="section-label" style="font-size:10px;margin-top:10px">Base da autorização</div>
+          <div class="section-label" style="font-size:10.5px;margin-top:10px">Base da autorização</div>
           <select id="manualAuthorizationBasisSelect" class="domain-input" style="padding:8px 10px;margin-top:4px;width:100%">
             <option value="explicit" selected>Autorização explícita do programa/cliente</option>
             <option value="owned">Ativo próprio</option>
@@ -3027,10 +2764,10 @@
               <div class="toggle-track"><div class="toggle-thumb"></div></div>
             </label>
           </div>
-          <p id="manualAuthorizationHint" class="gh-hint" style="font-size:9px;margin:6px 0 8px;line-height:1.45">
+          <p id="manualAuthorizationHint" class="gh-hint" style="font-size:10.5px;margin:6px 0 8px;line-height:1.45">
             Opcionalmente cria um engagement local por 8 horas para registrar ROE e escopo: alvo exato e, somente em Broad Match, seus subdomínios. Não habilita escrita/destruição.
           </p>
-          <div class="section-label" style="font-size:10px;margin-top:10px">Playbook (nome — pré-checklist)</div>
+          <div class="section-label" style="font-size:10.5px;margin-top:10px">Playbook (nome — pré-checklist)</div>
           <input id="playbookNameInput" class="domain-input" type="text" placeholder="ex.: quick-triage" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
           <div class="toggle-row" style="margin-top:10px">
             <span class="toggle-label" title="Obrigatório para Navegation/Tor no pipeline — não activa no preset Full">Modo Navigator</span>
@@ -3047,11 +2784,11 @@
               <div class="toggle-track"><div class="toggle-thumb"></div></div>
             </label>
           </div>
-          <p class="gh-hint" style="font-size:9px;margin:0 0 8px;line-height:1.45">
+          <p class="gh-hint" style="font-size:10.5px;margin:0 0 8px;line-height:1.45">
             Sem Modo Navigator, o módulo Navegation fica oculto e não corre no pipeline (incluindo preset Full).
           </p>
-          <div class="section-label" style="font-size:10px;margin-top:8px">Túnel (Tor/OpenVPN)</div>
-          <div id="tunnelStatusLine" class="gh-hint" style="font-size:10px;margin:6px 0 8px;line-height:1.45">
+          <div class="section-label" style="font-size:10.5px;margin-top:8px">Túnel (Tor/OpenVPN)</div>
+          <div id="tunnelStatusLine" class="gh-hint" style="font-size:10.5px;margin:6px 0 8px;line-height:1.45">
             Estado: a consultar…
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">
@@ -3061,8 +2798,8 @@
           </div>
           </div>
           <hr style="border:0;border-top:1px solid var(--border);margin:14px 0 10px;opacity:.75">
-          <div class="section-label" style="font-size:10px">Política de conexão estável</div>
-          <p class="gh-hint" style="font-size:9px;margin:6px 0 8px;line-height:1.45">
+          <div class="section-label" style="font-size:10.5px">Política de conexão estável</div>
+          <p class="gh-hint" style="font-size:10.5px;margin:6px 0 8px;line-height:1.45">
             Identidade de conexão estável por RUN, backoff em 429 e telemetria de 403/captcha sem trocar proxy ou User-Agent para contornar bloqueios. Proxies uma por linha (máx. 32); somente o primeiro é usado e falha do proxy bloqueia conexão direta. Formatos aceites: <code>http(s)://user:pass@host:port</code>, <code>user:pass@host:port</code> e <code>host:port:user:pass</code>. O ID legado <strong>identity_rotation</strong> é preservado por compatibilidade.
           </p>
           <div class="toggle-row">
@@ -3085,8 +2822,8 @@
               <option value="fixed" selected>fixed (estável por RUN)</option>
             </select>
           </div>
-          <div class="section-label" style="font-size:10px;margin-top:8px">Pool de proxies (uma entrada por linha)</div>
-          <textarea id="identityProxyPoolInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:64px;margin-top:4px;font-size:10px" placeholder="31.59.20.176:6754:user:pass"></textarea>
+          <div class="section-label" style="font-size:10.5px;margin-top:8px">Pool de proxies (uma entrada por linha)</div>
+          <textarea id="identityProxyPoolInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:64px;margin-top:4px;font-size:10.5px" placeholder="31.59.20.176:6754:user:pass"></textarea>
         </div>
       </details>
 
@@ -3104,7 +2841,7 @@
         </label>
       </div>
       <div id="batchWrap" style="display:none;margin-bottom:12px">
-        <div class="section-label" style="font-size:10px;opacity:.9">Depois do Target ($) — mais domínios (um por linha, até 24; 25 no total com o primeiro)</div>
+        <div class="section-label" style="font-size:10.5px;opacity:.9">Depois do Target ($) — mais domínios (um por linha, até 24; 25 no total com o primeiro)</div>
         <textarea id="batchDomainsInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:76px;margin-top:6px" placeholder="outro.org&#10;https://terceiro.net"></textarea>
       </div>
 
@@ -3119,8 +2856,8 @@
         </label>
       </div>
       <div id="outOfScopeWrap" style="display:none;margin-bottom:12px">
-        <div class="section-label" style="font-size:10px;opacity:.9">Lista fora de escopo (uma por linha; junta-se ao .env)</div>
-        <p class="gh-hint" style="font-size:9px;margin:6px 0 6px;line-height:1.45">
+        <div class="section-label" style="font-size:10.5px;opacity:.9">Lista fora de escopo (uma por linha; junta-se ao .env)</div>
+        <p class="gh-hint" style="font-size:10.5px;margin:6px 0 6px;line-height:1.45">
           Com o módulo ativo, URLs nesses hosts deixam de entrar no corpus, superfície HTML, sitemaps e Google CSE. Podes usar hostname, URL ou <code>*.sub.zona.com</code>. Somam-se à variável <code>GHOSTRECON_OUT_OF_SCOPE</code>.
         </p>
         <textarea
@@ -3142,7 +2879,7 @@
         </label>
       </div>
       <div id="anonModeWrap" style="display:none;margin-bottom:12px">
-        <div class="section-label" style="font-size:10px;opacity:.9">Opções anônimas</div>
+        <div class="section-label" style="font-size:10.5px;opacity:.9">Opções anônimas</div>
         <div class="toggle-row" style="margin-top:6px">
           <span class="toggle-label" title="Roteia o recon via Tor (SOCKS) — não activa Navegation; use Modo Navigator para subir Tor">Usar rede Tor no recon</span>
           <label class="toggle">
@@ -3166,7 +2903,7 @@
         </div>
         <input type="checkbox" class="mod" value="kali_proxychains" id="modKaliProxychains" style="display:none" aria-hidden="true">
         <input type="checkbox" class="mod" value="identity_rotation" id="modIdentityRotation" style="display:none" aria-hidden="true">
-        <p class="gh-hint" style="font-size:9px;margin:6px 0 0;line-height:1.45">
+        <p class="gh-hint" style="font-size:10.5px;margin:6px 0 0;line-height:1.45">
           Em modo Tor, a recon pode ficar significativamente mais lenta por latência e rota de saída.
         </p>
       </div>
@@ -3233,7 +2970,7 @@
       </div>
 
       <details style="margin-bottom:12px;border:1px solid var(--border);padding:10px;background:var(--bg2)">
-        <summary style="cursor:pointer;font-family:var(--mono);font-size:10px;color:var(--accent)">Auth opcional (private program)</summary>
+        <summary style="cursor:pointer;font-family:var(--mono);font-size:10.5px;color:var(--accent)">Auth opcional (private program)</summary>
         <div style="margin-top:10px">
           <div class="toggle-label" style="margin-bottom:6px">GHOSTRECON API Key (obrigatório para servidor autenticado)</div>
           <input id="ghostreconApiKeyInput" class="domain-input" type="text" placeholder="M-jxxSzvm37..." style="padding:8px 10px">
@@ -3260,7 +2997,7 @@
           </div>
           <div id="programHeadersWrap" style="display:none;margin-top:8px">
             <div class="toggle-label" style="margin-bottom:6px">Headers extras (1 por linha, formato <code>Nome: valor</code>)</div>
-            <textarea id="programHeadersInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:72px;font-size:10px" placeholder="X-BugBounty-Research: true&#10;X-Security-Researcher: seu_handle&#10;From: voce@email.com"></textarea>
+            <textarea id="programHeadersInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:72px;font-size:10.5px" placeholder="X-BugBounty-Research: true&#10;X-Security-Researcher: seu_handle&#10;From: voce@email.com"></textarea>
           </div>
           <div style="display:flex;gap:8px;margin-top:8px">
             <button type="button" class="find-btn" onclick="saveAuthConfig()">Salvar auth</button>
@@ -3285,9 +3022,9 @@
             <svg class="kali-pvf-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
               <defs>
                 <linearGradient id="kaliPvfIconGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#3687c9" />
-                  <stop offset="55%" stop-color="#27a054" />
-                  <stop offset="100%" stop-color="#6bcb77" />
+                  <stop offset="0%" stop-color="#b9b8b1" />
+                  <stop offset="55%" stop-color="#b9b8b1" />
+                  <stop offset="100%" stop-color="#b9b8b1" />
                 </linearGradient>
               </defs>
               <!-- Kali Linux — path de https://github.com/simple-icons/simple-icons (CC0 1.0) -->
@@ -3299,7 +3036,7 @@
           </button>
         </div>
         <div id="kaliPanelExpand" class="kali-panel-expand" aria-hidden="true">
-          <div id="kaliCapLine" style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-bottom:10px;line-height:1.4">A detetar ambiente…</div>
+          <div id="kaliCapLine" style="font-family:var(--mono);font-size:10.5px;color:var(--text-dim);margin-bottom:10px;line-height:1.4">A detetar ambiente…</div>
           <div class="toggle-row">
             <span class="toggle-label">Modo Kali (nmap, searchsploit; Ffuf e Nuclei opcionais nos módulos)</span>
             <label class="toggle">
@@ -3310,10 +3047,10 @@
           <div style="margin-top:8px">
             <button type="button" class="find-btn" id="kaliPathRefreshBtn" onclick="refreshServerToolPath()">PATH</button>
           </div>
-          <p style="font-size:9px;color:var(--text-dim);margin-top:6px;line-height:1.45;max-width:42em">
+          <p style="font-size:10.5px;color:var(--text-dim);margin-top:6px;line-height:1.45;max-width:42em">
             Clica para o servidor <strong>voltar a prefixar</strong> ao <code>PATH</code> pastas habituais (<code>/usr/bin</code>, <code>/usr/local/bin</code>, <code>~/go/bin</code>, …) só se existirem e ainda não estiverem no PATH do Node — ajuda o <strong>modo Kali</strong> a resolver binários (<code>nmap</code>, <code>dalfox</code>, <code>nuclei</code>, …) quando o ambiente arranca incompleto. Recarrega a linha de capacidades em cima.
           </p>
-          <p style="font-size:10px;color:var(--accent3);margin-top:8px;line-height:1.4">Só em <strong>Kali Linux</strong> com ferramentas no PATH. Fora do Kali mantém o recon passivo. Em WSL/outro Linux podes testar com <code style="color:var(--text-bright)">GHOSTRECON_FORCE_KALI=1</code>. Nmap base: <code style="color:var(--text-bright)">GHOSTRECON_NMAP_ARGS</code> aceita apenas flags da allowlist (padrão <code>-sV -Pn -T4 --host-timeout 180s</code>); scripts, alvos e saídas extras são recusados. <code>-A</code> pertence somente à capacidade agressiva selecionada e autorizada.</p>
+          <p style="font-size:10.5px;color:var(--accent3);margin-top:8px;line-height:1.4">Só em <strong>Kali Linux</strong> com ferramentas no PATH. Fora do Kali mantém o recon passivo. Em WSL/outro Linux podes testar com <code style="color:var(--text-bright)">GHOSTRECON_FORCE_KALI=1</code>. Nmap base: <code style="color:var(--text-bright)">GHOSTRECON_NMAP_ARGS</code> aceita apenas flags da allowlist (padrão <code>-sV -Pn -T4 --host-timeout 180s</code>); scripts, alvos e saídas extras são recusados. <code>-A</code> pertence somente à capacidade agressiva selecionada e autorizada.</p>
         </div>
       </div>
 
@@ -3385,7 +3122,7 @@
             </div>
             <div class="auto-field">
               <label for="autoBountyContextJsonInput">Contexto do programa bug bounty (JSON)</label>
-              <textarea id="autoBountyContextJsonInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:92px;font-size:10px" placeholder='{"programType":"web","focus":"API + SPA","scope":["*.exemplo.com"],"note":"prioridades e exclusões do programa"}'></textarea>
+              <textarea id="autoBountyContextJsonInput" class="gh-textarea" spellcheck="false" autocomplete="off" style="min-height:92px;font-size:10.5px" placeholder='{"programType":"web","focus":"API + SPA","scope":["*.exemplo.com"],"note":"prioridades e exclusões do programa"}'></textarea>
               <div class="bounty-context-presets" aria-label="Modelos de contexto bounty do Auto">
                 <span class="bounty-context-presets-label">Modelos:</span>
                 <button type="button" class="bounty-preset-btn" onclick="applyBountyContextPreset('web', 'autoBountyContextJsonInput')">Web / SPA</button>
@@ -3715,11 +3452,11 @@
       </div>
 
       <div class="section-label" style="margin-top:18px">Histórico (SQLite)</div>
-      <div id="runsHistory" style="font-family:var(--mono);font-size:10px;color:var(--text-dim);max-height:120px;overflow-y:auto;line-height:1.5">
+      <div id="runsHistory" style="font-family:var(--mono);font-size:10.5px;color:var(--text-dim);max-height:120px;overflow-y:auto;line-height:1.5">
         <span id="runsHistoryEmpty">Carregando…</span>
       </div>
-      <div id="intelBanner" style="display:none;margin-top:12px;padding:11px 12px;border:1px solid var(--accent2);background:rgba(0,255,136,0.07);font-family:var(--mono);font-size:10px;color:var(--text-bright);line-height:1.55;border-radius:0"></div>
-      <div id="intelCorpusStrip" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid var(--border);background:var(--bg2);font-family:var(--mono);font-size:9px;color:var(--text-dim);line-height:1.5;max-height:140px;overflow-y:auto"></div>
+      <div id="intelBanner" style="display:none;margin-top:12px;padding:11px 12px;border:1px solid var(--accent2);background:var(--gr-signal-wash);font-family:var(--mono);font-size:10.5px;color:var(--text-bright);line-height:1.55;border-radius:var(--gr-radius-sm)"></div>
+      <div id="intelCorpusStrip" style="display:none;margin-top:10px;padding:10px 12px;border:1px solid var(--border);background:var(--bg2);font-family:var(--mono);font-size:10.5px;color:var(--text-dim);line-height:1.5;max-height:140px;overflow-y:auto"></div>
     </div>
 
     <!-- Module Selection -->
@@ -3742,7 +3479,7 @@
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// Google Dorking</div>
+        <div class="module-group-title">Google Dorking</div>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="directory" checked><div class="checkbox-box"></div><span class="checkbox-text">Directory listing</span><span class="tag tag-high">HIGH</span></label>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="documents" checked><div class="checkbox-box"></div><span class="checkbox-text">Exposed documents</span><span class="tag tag-med">MED</span></label>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="config" checked><div class="checkbox-box"></div><span class="checkbox-text">Config files</span><span class="tag tag-high">HIGH</span></label>
@@ -3757,7 +3494,7 @@
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// Google hacking → nova aba</div>
+        <div class="module-group-title">Google hacking → nova aba</div>
         <p class="gh-hint">Escreve a query com operadores (vê a referência). O URL é montado e o <strong>Google abre noutra aba</strong> com os resultados — igual ao fluxo dos dorks automáticos, mas manual.</p>
         <textarea id="ghCustomQuery" class="gh-textarea" spellcheck="false" autocomplete="off" placeholder="intitle:&quot;Index of&quot; inurl:backup&#10;filetype:pdf confidential"></textarea>
         <div class="toggle-row">
@@ -3858,7 +3595,7 @@
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// OSINT Sources</div>
+        <div class="module-group-title">OSINT Sources</div>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="subdomains" checked><div class="checkbox-box"></div><span class="checkbox-text">Subdomain discovery</span><span class="tag tag-med">MED</span></label>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="wayback" checked><div class="checkbox-box"></div><span class="checkbox-text">Wayback Machine</span><span class="tag tag-low">LOW</span></label>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="common_crawl"><div class="checkbox-box"></div><span class="checkbox-text">Common Crawl (CDX)</span><span class="tag tag-low">LOW</span></label>
@@ -3900,7 +3637,7 @@
 
       <div class="module-group">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-          <div class="module-group-title" style="margin-bottom:0">// SQLi</div>
+          <div class="module-group-title" style="margin-bottom:0">SQLi</div>
           <button type="button" class="sqlmap-help-btn" title="Comandos sqlmap de referência (copiar para o terminal)" onclick="openSqlmapHelpModal()">SQLi</button>
         </div>
         <label class="checkbox-item" title="Validação diferencial limitada: duas baselines, duas sondas de aspas e diferencial booleano repetido. Sem UNION, delay, login bypass ou enumeração; resultados são classificados no máximo como prováveis.">
@@ -3919,7 +3656,7 @@
 
       <div class="module-group">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-          <div class="module-group-title" style="margin-bottom:0">// Prompt injection</div>
+          <div class="module-group-title" style="margin-bottom:0">Prompt injection</div>
           <button
             type="button"
             class="sqlmap-help-btn"
@@ -3929,14 +3666,14 @@
             Prompt
           </button>
         </div>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 0;line-height:1.45">
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 0;line-height:1.45">
           Referência para <strong>testes de segurança</strong> em chatbots e APIs com modelo — copia cada linha para o teu harness (não é módulo do pipeline GHOSTRECON).
         </p>
       </div>
 
       <div class="module-group">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-          <div class="module-group-title" style="margin-bottom:0">// XSS</div>
+          <div class="module-group-title" style="margin-bottom:0">XSS</div>
           <button
             type="button"
             class="sqlmap-help-btn"
@@ -3946,14 +3683,14 @@
             XSS
           </button>
         </div>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">
           Payloads XSS por categoria: clássicos, bypass de filtro, event handlers, DOM, SVG/HTML5 e contexto de atributo. Só em alvos autorizados (bug bounty / pentest).
         </p>
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// API · specs · GraphQL</div>
-        <p class="gh-hint" style="font-size:10px;margin-bottom:8px">Liga <strong>Wayback</strong> e/ou <strong>Common Crawl</strong> para o corpus trazer URLs; o GraphQL só corre se existir URL com <code>graphql</code> nesse corpus (máx. 10). OpenAPI tenta paths típicos em cada origem HTTPS viva.</p>
+        <div class="module-group-title">API · specs · GraphQL</div>
+        <p class="gh-hint" style="font-size:10.5px;margin-bottom:8px">Liga <strong>Wayback</strong> e/ou <strong>Common Crawl</strong> para o corpus trazer URLs; o GraphQL só corre se existir URL com <code>graphql</code> nesse corpus (máx. 10). OpenAPI tenta paths típicos em cada origem HTTPS viva.</p>
         <label class="checkbox-item" title="Analisa HTML/JS ja coletados em busca de id/name perigosos, duplicados e acessos DOM dinamicos. Passivo."><input type="checkbox" class="mod" value="dom_clobbering_audit"><div class="checkbox-box"></div><span class="checkbox-text">DOM clobbering audit</span><span class="tag tag-med">PASS</span></label>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="openapi_specs" id="modOpenapiSpecs"><div class="checkbox-box"></div><span class="checkbox-text">OpenAPI / Swagger leak</span><span class="tag tag-med">API</span></label>
         <label class="checkbox-item" title="Busca specs OpenAPI/Swagger em paths autorizados, gera snapshot e compara com runs anteriores. Ativo e sujeito aos gates do plano."><input type="checkbox" class="mod" value="api_contract_diff"><div class="checkbox-box"></div><span class="checkbox-text">API contract diff (snapshot)</span><span class="tag tag-high">ACT</span></label>
@@ -3987,7 +3724,7 @@
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// Sensitive Data</div>
+        <div class="module-group-title">Sensitive Data</div>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="passwords" checked><div class="checkbox-box"></div><span class="checkbox-text">Passwords & credentials</span><span class="tag tag-high">HIGH</span></label>
         <label class="checkbox-item"><input type="checkbox" class="mod" value="sensitive" checked><div class="checkbox-box"></div><span class="checkbox-text">Sensitive exposure</span><span class="tag tag-high">HIGH</span></label>
         <label class="checkbox-item" title="Valida tokens encontrados com probes autenticados de leitura. É intrusivo, fica desligado por padrão e exige seleção/confirmação explícita."><input type="checkbox" class="mod" value="secret_validation"><div class="checkbox-box"></div><span class="checkbox-text">Validar tokens encontrados</span><span class="tag tag-high">ACT</span></label>
@@ -4004,35 +3741,35 @@
           <span class="checkbox-text">InfoHunter verbose errors</span>
           <span class="tag tag-high">ACT</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">Usa o script local <code>tools/info-disclosure/information_disclosure.py</code>. O modo normal pula <code>errors</code>; marque a caixa de errors somente quando quiser esse probe mais intrusivo.</p>
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">Usa o script local <code>tools/info-disclosure/information_disclosure.py</code>. O modo normal pula <code>errors</code>; marque a caixa de errors somente quando quiser esse probe mais intrusivo.</p>
         <label class="checkbox-item" title="Só com Modo Kali + ffuf no PATH. Usa auto-calibration, até 8 workers por padrão, 90 s por origem e preserva status/tamanho/palavras/linhas.">
           <input type="checkbox" class="mod" value="kali_ffuf" id="modKaliFfuf">
           <div class="checkbox-box"></div>
           <span class="checkbox-text">Ffuf (Kali) — descoberta calibrada</span>
           <span class="tag tag-high">KALI</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">Fuzz de caminhos limitado a três origens; aceita 2xx/3xx/401/403 como inventário, nunca como vulnerabilidade automática.</p>
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">Fuzz de caminhos limitado a três origens; aceita 2xx/3xx/401/403 como inventário, nunca como vulnerabilidade automática.</p>
         <label class="checkbox-item" title="Só com Modo Kali + dirsearch no PATH. Recursão limitada (profundidade 2), até 8 workers por padrão e resultados restritos à mesma origem.">
           <input type="checkbox" class="mod" value="kali_dirsearch" id="modKaliDirsearch">
           <div class="checkbox-box"></div>
           <span class="checkbox-text">Dirsearch (Kali) — recursão limitada</span>
           <span class="tag tag-high">KALI</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">Descoberta com orçamento previsível; achados entram como inventário no bucket <code>directories</code>.</p>
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">Descoberta com orçamento previsível; achados entram como inventário no bucket <code>directories</code>.</p>
         <label class="checkbox-item" title="Só com Modo Navigator activo (painel Engagement/OPSEC). Não incluído no preset Full." style="display:none" aria-hidden="true">
           <input type="checkbox" class="mod" value="navegation" id="modNavegation">
           <div class="checkbox-box"></div>
           <span class="checkbox-text">Navegation playbook (Tor/OpenVPN)</span>
           <span class="tag tag-med">OPS</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45;display:none" aria-hidden="true">Reservado ao Modo Navigator.</p>
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45;display:none" aria-hidden="true">Reservado ao Modo Navigator.</p>
         <label class="checkbox-item" title="Só corre com Modo Kali ligado e ferramenta nuclei no PATH. Pesado em RAM/CPU — desmarcado por defeito.">
           <input type="checkbox" class="mod" value="kali_nuclei" id="modKaliNuclei">
           <div class="checkbox-box"></div>
           <span class="checkbox-text">Nuclei (Kali)</span>
           <span class="tag tag-high">KALI</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">Passagem geral + tags XSS/SQLi em URLs com parâmetros. Sem esta caixa, o scan Kali não invoca o Nuclei.</p>
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">Passagem geral + tags XSS/SQLi em URLs com parâmetros. Sem esta caixa, o scan Kali não invoca o Nuclei.</p>
         <label
           class="checkbox-item"
           title="Só com Modo Kali: Nmap TCP limitado (-sV -Pn) nos hosts em escopo. É uma capacidade ativa de leitura e roda somente porque esta caixa foi marcada."
@@ -4051,7 +3788,7 @@
           <span class="checkbox-text">Follow-ups de serviço (SMB / RPC / versões)</span>
           <span class="tag tag-high">INTR</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">
           FTP não é executado por esta caixa. Use <code>FTP anonymous audit</code>; com Tor/proxychains, seu socket direto falha fechado para evitar vazamento de rede.
         </p>
         <label class="checkbox-item" title="WHOIS via ferramenta local. Só roda quando esta caixa e o Modo Kali estiverem ativos.">
@@ -4087,7 +3824,7 @@
           <span class="checkbox-text">Nmap agressivo (Kali): -A -sV -p-</span>
           <span class="tag tag-high">KALI</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">
           Alvos = apex + subdomínios vivos (hostname ou IP do recon), não URL completa. Por defeito no máximo 3 hosts.
         </p>
         <label
@@ -4099,7 +3836,7 @@
           <span class="checkbox-text">Nmap UDP sensível (Kali): -sU -A</span>
           <span class="tag tag-high">KALI</span>
         </label>
-        <p class="gh-hint" style="font-size:10px;margin:-4px 0 8px;line-height:1.45">
+        <p class="gh-hint" style="font-size:10.5px;margin:-4px 0 8px;line-height:1.45">
           Não faz <code>-p-</code> UDP: usa um conjunto curado por padrão ou uma lista validada e limitada em <code>GHOSTRECON_NMAP_UDP_PORTS</code>.
         </p>
         <label
@@ -4134,9 +3871,9 @@
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// Vigolium (motor Go — DAST + audit código)</div>
-        <p class="gh-hint" style="font-size:10px;margin-bottom:8px">Binário em <code>engines/vigolium</code> (não precisas da pasta <code>vigolium/</code> fonte após <code>bash scripts/install-vigolium-engine.sh</code>). DAST ativo exige autorização vinculada ao alvo e aprovação do plano exato. Audit usa Codex/Claude Code no PATH.</p>
-        <div id="vigoliumCapLine" style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-bottom:8px;line-height:1.4">Vigolium: a carregar…</div>
+        <div class="module-group-title">Vigolium (motor Go — DAST + audit código)</div>
+        <p class="gh-hint" style="font-size:10.5px;margin-bottom:8px">Binário em <code>engines/vigolium</code> (não precisas da pasta <code>vigolium/</code> fonte após <code>bash scripts/install-vigolium-engine.sh</code>). DAST ativo exige autorização vinculada ao alvo e aprovação do plano exato. Audit usa Codex/Claude Code no PATH.</p>
+        <div id="vigoliumCapLine" style="font-family:var(--mono);font-size:10.5px;color:var(--text-dim);margin-bottom:8px;line-height:1.4">Vigolium: a carregar…</div>
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
           <button type="button" class="sqlmap-help-btn" onclick="applyVigoliumKaliDeepPreset()">preset Kali Deep</button>
           <button type="button" class="sqlmap-help-btn" onclick="runVigoliumKaliHealthcheck()">healthcheck Kali</button>
@@ -4145,7 +3882,7 @@
           <button type="button" class="sqlmap-help-btn" onclick="clearVigoliumRunProfile()">limpar preset</button>
           <button type="button" class="sqlmap-help-btn" onclick="openVigoliumWorkbenchPage()">abrir workbench</button>
         </div>
-        <div id="vigoliumHealthBox" class="vigolium-tool-panel" style="display:none;font-family:var(--mono);font-size:9px;color:var(--text-dim);line-height:1.45"></div>
+        <div id="vigoliumHealthBox" class="vigolium-tool-panel" style="display:none;font-family:var(--mono);font-size:10.5px;color:var(--text-dim);line-height:1.45"></div>
         <div class="toggle-row" style="align-items:center;gap:10px;margin-bottom:8px">
           <span class="toggle-label">Motor</span>
           <select id="vigoliumEngineSelect" class="domain-input" style="padding:8px 10px;width:100%;max-width:220px">
@@ -4174,7 +3911,7 @@
           <span class="checkbox-text">Usar Vigolium com Codex</span>
           <span class="tag tag-high">CODEX</span>
         </label>
-        <p class="gh-hint" style="font-size:9px;margin:4px 0 8px">Codex depende de login/plano Codex/OpenAI; instalar wrapper/CLI nao desbloqueia acesso.</p>
+        <p class="gh-hint" style="font-size:10.5px;margin:4px 0 8px">Codex depende de login/plano Codex/OpenAI; instalar wrapper/CLI nao desbloqueia acesso.</p>
         <label class="checkbox-item" title="273 modulos DAST nativos (XSS, SQLi, OAST, ...). Corre apos content-discovery com perfil VPS: stateless, scope strict, HTML+SQLite inline.">
           <input type="checkbox" class="mod" value="vigolium_dast" id="modVigoliumDast">
           <div class="checkbox-box"></div>
@@ -4199,13 +3936,13 @@
           <span class="checkbox-text">Vigolium autopilot (somente prévia)</span>
           <span class="tag tag-med">DRY</span>
         </label>
-        <div id="vigoliumGuardrailBox" class="vigolium-tool-panel" style="display:none;font-family:var(--mono);font-size:9px;color:var(--text-dim);line-height:1.45"></div>
-        <label for="vigoliumSourceInput" style="display:block;margin-top:10px;font-size:10px;color:var(--text-dim);font-family:var(--mono)">Caminho do código-fonte (audit / swarm opcional)</label>
+        <div id="vigoliumGuardrailBox" class="vigolium-tool-panel" style="display:none;font-family:var(--mono);font-size:10.5px;color:var(--text-dim);line-height:1.45"></div>
+        <label for="vigoliumSourceInput" style="display:block;margin-top:10px;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">Caminho do código-fonte (audit / swarm opcional)</label>
         <input id="vigoliumSourceInput" class="domain-input" type="text" placeholder="/caminho/para/repo ou ." autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
-        <label for="vigoliumAuthFileInput" style="display:block;margin-top:10px;font-size:10px;color:var(--text-dim);font-family:var(--mono)">Auth file Vigolium (YAML/JSON, opcional; CSV para vários)</label>
+        <label for="vigoliumAuthFileInput" style="display:block;margin-top:10px;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">Auth file Vigolium (YAML/JSON, opcional; CSV para vários)</label>
         <input id="vigoliumAuthFileInput" class="domain-input" type="text" placeholder=".runtime/vigolium-sessions/admin.yaml,.runtime/vigolium-sessions/user.yaml" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
-        <p class="gh-hint" style="font-size:9px;margin:4px 0 8px">Use somente arquivos dentro de <code>GHOSTRECON_VIGOLIUM_AUTH_ROOT</code> (padrão <code>.runtime/vigolium-sessions</code>): raiz <code>0700</code>, arquivos <code>0600</code>, sem symlink/hardlink. O servidor sela a identidade e usa uma cópia temporária exclusiva da execução.</p>
-        <label for="vigoliumAuthEntriesInput" style="display:block;margin-top:10px;font-size:10px;color:var(--text-dim);font-family:var(--mono)">Logins / auth inline Vigolium (um por linha)</label>
+        <p class="gh-hint" style="font-size:10.5px;margin:4px 0 8px">Use somente arquivos dentro de <code>GHOSTRECON_VIGOLIUM_AUTH_ROOT</code> (padrão <code>.runtime/vigolium-sessions</code>): raiz <code>0700</code>, arquivos <code>0600</code>, sem symlink/hardlink. O servidor sela a identidade e usa uma cópia temporária exclusiva da execução.</p>
+        <label for="vigoliumAuthEntriesInput" style="display:block;margin-top:10px;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">Logins / auth inline Vigolium (um por linha)</label>
         <textarea id="vigoliumAuthEntriesInput" class="domain-input" rows="2" placeholder="admin:Cookie:session_id=abc123&#10;user:Cookie:session_id=xyz789" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%;resize:vertical;min-height:58px"></textarea>
         <div class="vigolium-tool-panel">
           <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap">
@@ -4216,25 +3953,25 @@
             <input id="vigoliumCompareAdminInput" class="domain-input" type="text" placeholder="admin cookie/header" autocomplete="off" spellcheck="false" style="padding:7px 9px;width:100%">
             <input id="vigoliumCompareUserInput" class="domain-input" type="text" placeholder="user cookie/header" autocomplete="off" spellcheck="false" style="padding:7px 9px;width:100%">
           </div>
-          <p class="gh-hint" style="font-size:9px;margin:6px 0 0">Preenche os dois papéis no formato <code>admin:Cookie:...</code>/<code>user:Cookie:...</code>, ativa PATH + DAST + HTML e adiciona tags IDOR/BOLA.</p>
+          <p class="gh-hint" style="font-size:10.5px;margin:6px 0 0">Preenche os dois papéis no formato <code>admin:Cookie:...</code>/<code>user:Cookie:...</code>, ativa PATH + DAST + HTML e adiciona tags IDOR/BOLA.</p>
         </div>
         <div style="display:grid;grid-template-columns:1fr 120px;gap:6px;margin-top:10px">
           <div>
-            <label for="vigoliumInputFileInput" style="display:block;font-size:10px;color:var(--text-dim);font-family:var(--mono)">Entrada Vigolium -T</label>
+            <label for="vigoliumInputFileInput" style="display:block;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">Entrada Vigolium -T</label>
             <input id="vigoliumInputFileInput" class="domain-input" type="text" placeholder="openapi.yaml" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
           </div>
           <div>
-            <label for="vigoliumInputTypeInput" style="display:block;font-size:10px;color:var(--text-dim);font-family:var(--mono)">Tipo -I</label>
+            <label for="vigoliumInputTypeInput" style="display:block;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">Tipo -I</label>
             <input id="vigoliumInputTypeInput" class="domain-input" type="text" placeholder="openapi" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">
           <div>
-            <label for="vigoliumOnlyInput" style="display:block;font-size:10px;color:var(--text-dim);font-family:var(--mono)">--only scan JSONL</label>
+            <label for="vigoliumOnlyInput" style="display:block;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">--only scan JSONL</label>
             <input id="vigoliumOnlyInput" class="domain-input" type="text" placeholder="discovery, xss, ..." autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
           </div>
           <div>
-            <label for="vigoliumReportOnlyInput" style="display:block;font-size:10px;color:var(--text-dim);font-family:var(--mono)">--only report HTML</label>
+            <label for="vigoliumReportOnlyInput" style="display:block;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">--only report HTML</label>
             <input id="vigoliumReportOnlyInput" class="domain-input" type="text" placeholder="discovery" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
           </div>
         </div>
@@ -4244,13 +3981,13 @@
           <span class="checkbox-text">Gerar report HTML Vigolium</span>
           <span class="tag tag-med">HTML</span>
         </label>
-        <label for="vigoliumModuleTagsInput" style="display:block;margin-top:10px;font-size:10px;color:var(--text-dim);font-family:var(--mono)">Tags de modulos Vigolium (CSV/opcional)</label>
+        <label for="vigoliumModuleTagsInput" style="display:block;margin-top:10px;font-size:10.5px;color:var(--text-dim);font-family:var(--mono)">Tags de modulos Vigolium (CSV/opcional)</label>
         <input id="vigoliumModuleTagsInput" class="domain-input" type="text" placeholder="access-control,xss,oast" autocomplete="off" spellcheck="false" style="padding:8px 10px;margin-top:4px;width:100%">
         <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
           <input id="vigoliumCatalogQueryInput" class="domain-input" type="text" placeholder="buscar catalogo (idor, jwt, xss...)" autocomplete="off" spellcheck="false" style="padding:7px 9px;width:100%;min-width:0">
           <button id="vigoliumLoadModulesBtn" type="button" class="sqlmap-help-btn" style="align-self:stretch">catalogo</button>
         </div>
-        <div id="vigoliumCatalogBox" style="display:none;margin-top:8px;border:1px solid var(--border);background:rgba(255,255,255,0.02);padding:8px;font-family:var(--mono);font-size:9px;color:var(--text-dim);line-height:1.45;max-height:170px;overflow:auto"></div>
+        <div id="vigoliumCatalogBox" style="display:none;margin-top:8px;border:1px solid var(--border);background:var(--gr-bg-1);padding:8px;font-family:var(--mono);font-size:10.5px;color:var(--text-dim);line-height:1.45;max-height:170px;overflow:auto"></div>
         <div class="toggle-row" style="align-items:center;gap:10px;margin-top:8px">
           <span class="toggle-label">Modo audit</span>
           <select id="vigoliumAuditModeSelect" class="domain-input" style="padding:8px 10px;width:100%;max-width:220px">
@@ -4262,9 +3999,9 @@
       </div>
 
       <div class="module-group">
-        <div class="module-group-title">// IA · relatórios (cloud + LM Studio)</div>
-        <p class="gh-hint" style="font-size:10px;margin-bottom:8px">Ao marcar <strong>Confirmo envio</strong> abre-se um diálogo: podes aceitar <strong>OpenRouter</strong> (pode haver cobrança; modelo por defeito <code>google/gemma-4-31b-it</code>), recusar OpenRouter (só Gemini → Claude → LM) ou activar <strong>somente OpenRouter</strong> (saltar Gemini — útil se a API grátis falhar). Com a confirmação activa: ao terminar <em>cada</em> recon, o servidor envia o JSON pela cascata escolhida e grava <code>relatorio</code> + <code>proximos_passos</code> em Markdown. Sem confirmação, não há chamadas cloud. <code>GHOSTRECON_AI_AUTO=0</code> no <code>.env</code> desliga a geração automática no servidor mesmo com a caixa marcada.</p>
-        <div id="aiKeysLine" style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-bottom:8px;line-height:1.4">APIs IA: a carregar…</div>
+        <div class="module-group-title">IA · relatórios (cloud + LM Studio)</div>
+        <p class="gh-hint" style="font-size:10.5px;margin-bottom:8px">Ao marcar <strong>Confirmo envio</strong> abre-se um diálogo: podes aceitar <strong>OpenRouter</strong> (pode haver cobrança; modelo por defeito <code>google/gemma-4-31b-it</code>), recusar OpenRouter (só Gemini → Claude → LM) ou activar <strong>somente OpenRouter</strong> (saltar Gemini — útil se a API grátis falhar). Com a confirmação activa: ao terminar <em>cada</em> recon, o servidor envia o JSON pela cascata escolhida e grava <code>relatorio</code> + <code>proximos_passos</code> em Markdown. Sem confirmação, não há chamadas cloud. <code>GHOSTRECON_AI_AUTO=0</code> no <code>.env</code> desliga a geração automática no servidor mesmo com a caixa marcada.</p>
+        <div id="aiKeysLine" style="font-family:var(--mono);font-size:10.5px;color:var(--text-dim);margin-bottom:8px;line-height:1.4">APIs IA: a carregar…</div>
         <label class="checkbox-item" title="Adiciona explicacao curta em cada finding: risco, confianca, proximo passo seguro e falso positivo comum. Nao chama IA.">
           <input type="checkbox" class="mod" value="risk_explainer" checked>
           <div class="checkbox-box"></div>
@@ -4356,10 +4093,10 @@
       <!-- Terminal -->
       <div class="terminal" id="terminal">
         <div class="terminal-header">
-          <span style="color:var(--red)">●</span>
-          <span style="color:var(--accent4)">●</span>
-          <span style="color:var(--accent2)">●</span>
-          <span style="margin-left:8px">GHOSTRECON // OSINT PIPELINE LOG</span>
+          <span style="color:var(--gr-ink-4)">●</span>
+          <span style="color:var(--gr-ink-4)">●</span>
+          <span style="color:var(--gr-ink-4)">●</span>
+          <span style="margin-left:8px">Log do pipeline</span>
         </div>
 
         <div id="termContent">
@@ -4377,25 +4114,25 @@
  ██╔══██╗██╔══╝  ██║     ██║   ██║██║╚██╗██║
  ██║  ██║███████╗╚██████╗╚██████╔╝██║ ╚████║
  ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝</pre>
-            <div class="empty-msg">AGUARDANDO ALVO // INSERT TARGET TO BEGIN</div>
+            <div class="empty-msg">Nenhum recon em andamento. Informe um alvo e execute RUN RECON.</div>
             <div class="empty-ghost" aria-hidden="true" title="GHOSTRECON">
               <svg viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" width="184" height="200" focusable="false">
                 <defs>
                   <linearGradient id="grEmptyGhostGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#e8fbff" />
-                    <stop offset="45%" stop-color="#5ee0ff" />
-                    <stop offset="100%" stop-color="#00a8d4" />
+                    <stop offset="0%" stop-color="#ecebe6" />
+                    <stop offset="45%" stop-color="#c9c8c1" />
+                    <stop offset="100%" stop-color="#9a9992" />
                   </linearGradient>
                   <linearGradient id="grEmptyGhostSheen" x1="15%" y1="0%" x2="75%" y2="85%">
                     <stop offset="0%" stop-color="rgba(255,255,255,0.38)" />
                     <stop offset="45%" stop-color="rgba(255,255,255,0)" />
-                    <stop offset="100%" stop-color="rgba(0,45,70,0.22)" />
+                    <stop offset="100%" stop-color="rgba(0,0,0,0.22)" />
                   </linearGradient>
                 </defs>
                 <g class="ghost-anim-empty">
                   <path
                     fill="url(#grEmptyGhostGrad)"
-                    stroke="rgba(0,212,255,0.45)"
+                    stroke="rgba(236,235,230,0.28)"
                     stroke-width="0.55"
                     d="M 24 5 C 13 5 5 13.5 5 24.5 V 40 Q 8.5 36.5 12 40 Q 15.5 36.5 19 40 Q 22.5 36.5 26 40 Q 29.5 36.5 33 40 Q 36.5 36.5 40 40 Q 43.5 36.5 43 40 V 24.5 C 43 13.5 35 5 24 5 Z"
                   />
@@ -4527,19 +4264,19 @@
   <svg viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="ghostFabGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e8fbff" />
-        <stop offset="45%" stop-color="#5ee0ff" />
-        <stop offset="100%" stop-color="#00a8d4" />
+        <stop offset="0%" stop-color="#ecebe6" />
+        <stop offset="45%" stop-color="#c9c8c1" />
+        <stop offset="100%" stop-color="#9a9992" />
       </linearGradient>
       <linearGradient id="ghostFabSheen" x1="15%" y1="0%" x2="75%" y2="85%">
         <stop offset="0%" stop-color="rgba(255,255,255,0.38)" />
         <stop offset="45%" stop-color="rgba(255,255,255,0)" />
-        <stop offset="100%" stop-color="rgba(0,45,70,0.22)" />
+        <stop offset="100%" stop-color="rgba(0,0,0,0.22)" />
       </linearGradient>
     </defs>
     <path
       fill="url(#ghostFabGrad)"
-      stroke="rgba(0,212,255,0.45)"
+      stroke="rgba(236,235,230,0.28)"
       stroke-width="0.55"
       d="M 24 5 C 13 5 5 13.5 5 24.5 V 40 Q 8.5 36.5 12 40 Q 15.5 36.5 19 40 Q 22.5 36.5 26 40 Q 29.5 36.5 33 40 Q 36.5 36.5 40 40 Q 43.5 36.5 43 40 V 24.5 C 43 13.5 35 5 24 5 Z"
     />
@@ -7778,7 +7515,7 @@ window.addEventListener('storage', (e) => {
       </p>
     </div>
     <div class="findings-help-scroll" style="padding-top:0">
-      <div class="findings-help-section-title" style="margin:0 0 8px 0;font-size:10px">Primeiro provider</div>
+      <div class="findings-help-section-title" style="margin:0 0 8px 0;font-size:10.5px">Primeiro provider</div>
       <label class="checkbox-item" style="margin-top:4px">
         <input type="radio" name="aiConsentPrimaryCloud" id="aiConsentPrimaryGemini" value="gemini" checked />
         <div class="checkbox-box"></div>
@@ -7794,7 +7531,7 @@ window.addEventListener('storage', (e) => {
         <button type="button" class="find-btn" data-ghostrecon-help-action="aiReportsConsentFinish('no_or')" title="IA activa sem chamadas OpenRouter">
           Sem OpenRouter
         </button>
-        <button type="button" class="run-btn" style="padding:10px 14px;letter-spacing:0.5px" data-ghostrecon-help-action="aiReportsConsentFinish('ok')">
+        <button type="button" class="run-btn" style="padding:10px 14px;letter-spacing:0.04em" data-ghostrecon-help-action="aiReportsConsentFinish('ok')">
           OK — confirmar
         </button>
       </div>

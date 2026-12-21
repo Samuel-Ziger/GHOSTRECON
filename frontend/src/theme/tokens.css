@@ -1,0 +1,202 @@
+/*
+ * GHOSTRECON design tokens — "instrumento de campo".
+ * Fonte única de cor, tipo, espaço, raio e movimento para o host React e
+ * para os <style> dos templates (que remapeiam seus nomes legados para cá).
+ * Direção e regras de uso: frontend/DESIGN.md.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Superfícies — grafite quente, do mais fundo ao mais elevado. */
+  --gr-bg-0: #0c0d0e;
+  --gr-bg-1: #121315;
+  --gr-bg-2: #17191b;
+  --gr-bg-3: #1d2023;
+  --gr-bg-4: #25292d;
+  --gr-overlay: rgb(8 9 10 / 72%);
+
+  /* Linhas — hairlines, nunca brilho. */
+  --gr-line-1: #23272b;
+  --gr-line-2: #2e3338;
+  --gr-line-3: #3b4147;
+
+  /* Tinta. */
+  --gr-ink-1: #ecebe6;
+  --gr-ink-2: #b9b8b1;
+  --gr-ink-3: #85857f;
+  --gr-ink-4: #5d5e5a;
+
+  /* Sinal — verdete (cobre oxidado). Único acento da interface. */
+  --gr-signal: #5fd0ad;
+  --gr-signal-strong: #7fe0c1;
+  --gr-signal-ink: #0a1f19;
+  --gr-signal-wash: rgb(95 208 173 / 10%);
+  --gr-signal-line: rgb(95 208 173 / 34%);
+
+  /* Severidade / estado — rampa própria, separada do acento. */
+  --gr-crit: #ff5a5f;
+  --gr-high: #ff8f45;
+  --gr-med: #e3c25b;
+  --gr-low: #7ea6c4;
+  --gr-info: #8e9297;
+  --gr-ok: var(--gr-signal);
+  --gr-warn: var(--gr-med);
+  --gr-danger: var(--gr-crit);
+  --gr-crit-wash: rgb(255 90 95 / 11%);
+  --gr-high-wash: rgb(255 143 69 / 11%);
+  --gr-med-wash: rgb(227 194 91 / 11%);
+  --gr-low-wash: rgb(126 166 196 / 11%);
+
+  /* Tipo — pilhas locais: sem CDN (OPSEC + file://). */
+  --gr-font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --gr-font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --gr-font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", "IBM Plex Mono", Consolas, ui-monospace, monospace;
+
+  --gr-text-2xs: 10.5px;
+  --gr-text-xs: 11.5px;
+  --gr-text-sm: 12.5px;
+  --gr-text-md: 13.5px;
+  --gr-text-lg: 15px;
+  --gr-text-xl: 18px;
+  --gr-text-2xl: 22px;
+  --gr-text-3xl: 28px;
+  --gr-label-tracking: 0.06em;
+
+  /* Espaço (base 4). */
+  --gr-space-1: 4px;
+  --gr-space-2: 8px;
+  --gr-space-3: 12px;
+  --gr-space-4: 16px;
+  --gr-space-5: 20px;
+  --gr-space-6: 24px;
+  --gr-space-8: 32px;
+
+  /* Raio — contido. */
+  --gr-radius-xs: 3px;
+  --gr-radius-sm: 5px;
+  --gr-radius-md: 7px;
+  --gr-radius-lg: 10px;
+
+  /* Elevação — sombra escura, sem glow colorido. */
+  --gr-shadow-1: 0 1px 0 rgb(255 255 255 / 3%) inset, 0 1px 2px rgb(0 0 0 / 40%);
+  --gr-shadow-2: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px rgb(0 0 0 / 45%);
+  --gr-shadow-3: 0 1px 0 rgb(255 255 255 / 5%) inset, 0 20px 60px rgb(0 0 0 / 55%);
+  --gr-focus: 0 0 0 1px var(--gr-bg-0), 0 0 0 3px var(--gr-signal-line);
+
+  /* Movimento — curto, desacelerado, nunca decorativo em loop. */
+  --gr-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gr-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --gr-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --gr-dur-1: 110ms;
+  --gr-dur-2: 160ms;
+  --gr-dur-3: 240ms;
+  --gr-press-scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gr-dur-1: 0ms;
+    --gr-dur-2: 0ms;
+    --gr-dur-3: 0ms;
+    --gr-press-scale: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Base global compartilhada por todas as rotas. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: rgb(95 208 173 / 28%);
+  color: var(--gr-ink-1);
+}
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--gr-focus);
+}
+
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gr-line-3) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--gr-line-3) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gr-ink-4) padding-box;
+}
+
+/* Feedback tátil de pressão para todo botão; pages podem desligar com transform próprio. */
+:where(button, [role="button"], [role="tab"]) {
+  transition:
+    background-color var(--gr-dur-2) var(--gr-ease-out),
+    border-color var(--gr-dur-2) var(--gr-ease-out),
+    color var(--gr-dur-2) var(--gr-ease-out),
+    box-shadow var(--gr-dur-2) var(--gr-ease-out),
+    transform var(--gr-dur-1) var(--gr-ease-out),
+    opacity var(--gr-dur-2) var(--gr-ease-out);
+}
+
+:where(button, [role="button"], [role="tab"]):not(:disabled):active {
+  transform: scale(var(--gr-press-scale));
+}
+
+:where(.tabular, time, [data-numeric]) {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes gr-enter-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gr-enter-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gr-enter-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gr-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes gr-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}

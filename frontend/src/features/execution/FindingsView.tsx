@@ -18,9 +18,9 @@ import { useExecutionState, useExecutionStore } from './store';
 const FILTERS = [
   ['all', 'ALL'],
   ['dorks', 'DORKS'],
-  ['high', '🔴 HIGH'],
-  ['med', '🟡 MED'],
-  ['low', '🟢 LOW'],
+  ['high', 'HIGH'],
+  ['med', 'MED'],
+  ['low', 'LOW'],
   ['subdomain', 'SUBS'],
   ['subfinder', 'HOSTS', 'Hosts com DNS OK reportados pelo subfinder (Kali)'],
   ['endpoint', 'ENDPOINTS'],
@@ -146,7 +146,7 @@ function FindingCard({ finding, manuallyValidated }: {
             className="finding-manual-val-badge"
             title="Fingerprint já marcado como validado manualmente (Reporte + SQLite). Em recons futuros no mesmo alvo, o mesmo achado volta a mostrar este estado."
           >
-            ✓ Manual
+            Manual
           </span>
         ) : null}
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -206,7 +206,7 @@ function FindingCard({ finding, manuallyValidated }: {
         {finding.url ? <button className="find-btn" type="button" onClick={() => openFinding(finding.url)}>↗ OPEN</button> : null}
         {fingerprint ? (
           <button className="find-btn dismiss-fp" type="button" title="Marcar como falso positivo (ocultar neste browser)" onClick={dismiss}>
-            ✕ FP
+            FP
           </button>
         ) : null}
         <button className="find-btn" type="button" onClick={() => void copyFinding(finding.value)}>⎘ COPY</button>
@@ -386,7 +386,7 @@ export function FindingsPanel() {
       <div className="filter-tabs" id="filterTabs">
         {FILTERS.map(([value, label, title]) => (
           <div
-            className={`filter-tab${state.filter === value ? ' active' : ''}`}
+            className={`filter-tab${value === 'high' || value === 'med' || value === 'low' ? ` filter-tab--sev filter-tab--sev-${value}` : ''}${state.filter === value ? ' active' : ''}`}
             key={value}
             title={title}
             onClick={() => setFilter(value)}
@@ -437,7 +437,7 @@ export function FindingsPanel() {
             manuallyValidated={manual.has(String(finding.fingerprint || ''))}
           />
         )) : (
-          <div style={{ textAlign: 'center', padding: 30, color: 'var(--text-dim)', fontFamily: 'var(--mono)', fontSize: 11 }}>
+          <div style={{ textAlign: 'center', padding: '32px 24px', color: 'var(--gr-ink-3)', fontFamily: 'var(--gr-font-sans)', fontSize: 'var(--gr-text-sm)', lineHeight: 1.6 }}>
             {state.findings.length
               ? `Sem resultados para o filtro "${state.filter === 'subfinder' ? 'HOSTS (subfinder)' : state.filter}"`
               : 'Nenhum achado ainda. Execute o recon para iniciar.'}
