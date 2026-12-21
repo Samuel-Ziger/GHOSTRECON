@@ -413,6 +413,7 @@
   .run-btn:hover:not(:disabled) {
     background: var(--gr-signal-strong);
     border-color: var(--gr-signal-strong);
+    box-shadow: var(--gr-shadow-1), var(--gr-glow-signal);
   }
 
   .run-btn:disabled {
@@ -758,7 +759,7 @@
     color: var(--gr-high);
   }
   .mitre-map-btn.postex-btn .mitre-map-btn-icon-wrap {
-    border-color: rgb(255 143 69 / 28%);
+    border-color: rgb(var(--gr-high-rgb) / 28%);
     background: var(--gr-high-wash);
   }
 
@@ -1133,12 +1134,12 @@
   .tag-high {
     background: var(--gr-crit-wash);
     color: var(--gr-crit);
-    border-color: rgb(255 90 95 / 24%);
+    border-color: rgb(var(--gr-crit-rgb) / 24%);
   }
   .tag-med {
     background: var(--gr-med-wash);
     color: var(--gr-med);
-    border-color: rgb(227 194 91 / 22%);
+    border-color: rgb(var(--gr-med-rgb) / 22%);
   }
   .tag-low {
     background: transparent;
@@ -1735,7 +1736,7 @@
 
   /* Grupos: distinção discreta só no estado pendente. */
   .pipe-node[data-pipe-group="attack"] {
-    border-color: rgb(255 143 69 / 26%);
+    border-color: rgb(var(--gr-high-rgb) / 26%);
   }
 
   .pipe-node[data-pipe-group="agent"],
@@ -1773,7 +1774,7 @@
   }
 
   .pipe-node.failed {
-    border-color: rgb(255 90 95 / 45%);
+    border-color: rgb(var(--gr-crit-rgb) / 45%);
     color: var(--gr-crit);
     background: var(--gr-crit-wash);
   }
@@ -1790,7 +1791,7 @@
   }
 
   .pipe-node.timeout {
-    border-color: rgb(227 194 91 / 45%);
+    border-color: rgb(var(--gr-med-rgb) / 45%);
     border-style: dotted;
     color: var(--gr-med);
     background: var(--gr-med-wash);
@@ -2245,7 +2246,7 @@
   .finding-card.prio-low::before { background: var(--gr-low); }
 
   .finding-card.finding-hpt {
-    border-color: rgb(255 90 95 / 30%);
+    border-color: rgb(var(--gr-crit-rgb) / 30%);
   }
   .finding-card.finding-hpt::before {
     background: var(--gr-crit);
@@ -2270,7 +2271,7 @@
 
   .finding-hpt-badge {
     color: var(--gr-crit);
-    border-color: rgb(255 90 95 / 30%);
+    border-color: rgb(var(--gr-crit-rgb) / 30%);
     background: var(--gr-crit-wash);
   }
 
@@ -2320,7 +2321,7 @@
 
   .vigolium-health-item.missing {
     color: var(--gr-med);
-    border-color: rgb(227 194 91 / 30%);
+    border-color: rgb(var(--gr-med-rgb) / 30%);
     background: var(--gr-med-wash);
   }
 
@@ -2566,7 +2567,7 @@
     background: transparent;
     color: var(--gr-ink-3);
   }
-  .find-btn.dismiss-fp:hover { border-color: rgb(255 90 95 / 40%); color: var(--gr-crit); background: transparent; }
+  .find-btn.dismiss-fp:hover { border-color: rgb(var(--gr-crit-rgb) / 40%); color: var(--gr-crit); background: transparent; }
 
   /* ===== EMPTY STATE ===== */
   .empty-state {

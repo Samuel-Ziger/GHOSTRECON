@@ -61,6 +61,7 @@ body[data-ghostrecon-react-page='cockpit'] .logo-text {
 
 body[data-ghostrecon-react-page='cockpit'] .logo-text span {
   color: var(--gr-signal);
+  text-shadow: 0 0 14px rgb(var(--gr-signal-rgb) / 45%);
 }
 
 body[data-ghostrecon-react-page='cockpit'] .header-status {

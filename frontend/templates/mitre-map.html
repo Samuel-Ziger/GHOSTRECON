@@ -50,10 +50,10 @@
 
       /* Rampa de calor: verdete, do vazio ao saturado. */
       --heat-0: var(--gr-bg-1);
-      --heat-1: rgb(95 208 173 / 9%);
-      --heat-2: rgb(95 208 173 / 18%);
-      --heat-3: rgb(95 208 173 / 30%);
-      --heat-4: rgb(95 208 173 / 46%);
+      --heat-1: rgb(var(--gr-signal-rgb) / 9%);
+      --heat-2: rgb(var(--gr-signal-rgb) / 18%);
+      --heat-3: rgb(var(--gr-signal-rgb) / 30%);
+      --heat-4: rgb(var(--gr-signal-rgb) / 46%);
       --header-h: 52px;
     }
 
@@ -167,7 +167,7 @@
     .pill.live::before { opacity: 1; animation: gr-pulse-dot 1.4s ease-in-out infinite; }
     .pill.err {
       color: var(--gr-crit);
-      border-color: rgb(255 90 95 / 34%);
+      border-color: rgb(var(--gr-crit-rgb) / 34%);
       background: var(--gr-crit-wash);
     }
 
@@ -997,7 +997,7 @@
       width: min(1208px, calc(100% - 112px));
       margin: var(--gr-space-3) auto 0;
       padding: var(--gr-space-3) var(--gr-space-4);
-      border: 1px solid rgb(255 143 69 / 30%);
+      border: 1px solid rgb(var(--gr-high-rgb) / 30%);
       border-left: 2px solid var(--gr-high);
       border-radius: var(--gr-radius-md);
       background: var(--gr-bg-1);
