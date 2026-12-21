@@ -513,9 +513,11 @@ export function GhostIaPage({ page }: { page: ReactUiPage }) {
   return (
     <div className="ghostia-page-shell">
       <header className="ghostia-page-topbar">
-        <a className="ghostia-page-back" href="./index.html">← Cockpit</a>
-        <div className="ghostia-page-brand">
+        <div className="ghostia-page-lead">
+          <a className="ghostia-page-back" href="./index.html">← Cockpit</a>
           <div className="ghostia-page-identity"><span>GHOSTRECON · IA</span><strong>GhostIA</strong></div>
+        </div>
+        <div className="ghostia-page-brand">
           <nav className="ghostia-page-mode-switch" aria-label="Modo da GhostIA">
             <button className={workspaceMode === 'artex' ? 'is-active' : ''} onClick={() => setWorkspaceMode('artex')} type="button">Chat Artex</button>
             <button className={workspaceMode === 'hackbot' ? 'is-active' : ''} onClick={() => setWorkspaceMode('hackbot')} type="button">Multiagentes</button>
@@ -530,6 +532,13 @@ export function GhostIaPage({ page }: { page: ReactUiPage }) {
       {workspaceMode === 'artex' ? <><aside className="ghostia-page-sidebar">
         <section className="ghostia-page-provider">
           <div className="ghostia-page-section-title"><span>Provider</span><button type="button" onClick={() => void refreshStatus()}>Atualizar</button></div>
+          <div className={`ghostia-page-provider-status ${selectedProfile ? 'is-ready' : 'is-missing'}`}>
+            <i aria-hidden="true" />
+            <div>
+              <strong>{selectedProfile ? String(selectedProfile.name || 'Perfil') : 'Nenhum perfil selecionado'}</strong>
+              <small>{selectedProfile ? String(selectedProfile.model || 'modelo') : 'configure um perfil LLM abaixo'}</small>
+            </div>
+          </div>
           <label>
             Perfil ativo para nova conversa
             <select id="ghostIaProfileSelect" value={profileId} onChange={(event) => chooseProfile(event.currentTarget.value)}>
@@ -552,6 +561,21 @@ export function GhostIaPage({ page }: { page: ReactUiPage }) {
           {!status?.canManage ? <small>Somente admin pode configurar ou testar providers.</small> : null}
         </section>
 
+        <section className="ghostia-page-conversations">
+          <div className="ghostia-page-section-title"><span>Conversas</span><button id="ghostIaNewConversation" type="button" onClick={newConversation}>+ Nova</button></div>
+          <div className="ghostia-page-conversation-list">
+            {conversations.length ? conversations.map((conversation) => (
+              <div className="ghostia-page-conversation-row" key={conversation.id}>
+                <button className={String(conversation.id) === conversationId ? 'is-active' : ''} onClick={() => chooseConversation(conversation)} type="button">
+                  <strong>{String(conversation.title || `Conversa #${conversation.id}`)}</strong>
+                  <small>{conversation.running ? 'processando agora' : `#${String(conversation.id)}`}</small>
+                </button>
+                <button className="ghostia-page-conversation-delete" type="button" disabled={Boolean(deletingConversationId)} onClick={() => void deleteConversation(conversation)} aria-label={`Apagar ${String(conversation.title || `conversa #${conversation.id}`)}`}>{deletingConversationId === String(conversation.id) ? '…' : '×'}</button>
+              </div>
+            )) : <p>Nenhuma conversa ainda.</p>}
+          </div>
+        </section>
+
         {status?.canManage ? (
           <details className="ghostia-page-config" open={profiles.length === 0 ? true : undefined}>
             <summary>Adicionar perfil LLM</summary>
@@ -570,30 +594,15 @@ export function GhostIaPage({ page }: { page: ReactUiPage }) {
             </form>
           </details>
         ) : null}
-
-        <section className="ghostia-page-conversations">
-          <div className="ghostia-page-section-title"><span>Conversas</span><button id="ghostIaNewConversation" type="button" onClick={newConversation}>+ Nova</button></div>
-          <div className="ghostia-page-conversation-list">
-            {conversations.length ? conversations.map((conversation) => (
-              <div className="ghostia-page-conversation-row" key={conversation.id}>
-                <button className={String(conversation.id) === conversationId ? 'is-active' : ''} onClick={() => chooseConversation(conversation)} type="button">
-                  <strong>{String(conversation.title || `Conversa #${conversation.id}`)}</strong>
-                  <small>{conversation.running ? 'processando agora' : `#${String(conversation.id)}`}</small>
-                </button>
-                <button className="ghostia-page-conversation-delete" type="button" disabled={Boolean(deletingConversationId)} onClick={() => void deleteConversation(conversation)} aria-label={`Apagar ${String(conversation.title || `conversa #${conversation.id}`)}`}>{deletingConversationId === String(conversation.id) ? '…' : '×'}</button>
-              </div>
-            )) : <p>Nenhuma conversa ainda.</p>}
-          </div>
-        </section>
       </aside>
 
       <main className="ghostia-page-main">
         <header className="ghostia-page-chat-head">
-          <div>
-            <span>{selectedProfile?.model ? String(selectedProfile.model) : 'perfil global do Artex'}</span>
+          <div className="ghostia-page-chat-title">
             <h1>{selectedConversation?.title ? String(selectedConversation.title) : 'Nova conversa'}</h1>
+            <span className="ghostia-page-profile-chip">{selectedProfile?.model ? String(selectedProfile.model) : 'perfil global do Artex'}</span>
           </div>
-          <div className={`ghostia-page-notice is-${notice.tone}`} role="status" aria-live="polite">{notice.text}</div>
+          <span className="ghostia-page-chat-id">{conversationId ? `conversa #${conversationId}` : 'nova conversa'}</span>
         </header>
 
         <div className="ghostia-page-transcript" id="ghostIaTranscript" ref={transcriptRef} aria-live="polite">
@@ -615,6 +624,8 @@ export function GhostIaPage({ page }: { page: ReactUiPage }) {
         </div>
 
         <form className="ghostia-page-composer" onSubmit={send}>
+          <div className={`ghostia-page-notice is-${notice.tone}`} role="status" aria-live="polite">{notice.text}</div>
+          <div className="ghostia-page-composer-box">
             <textarea
             id="ghostIaMessageInput"
               disabled={!status?.online || !llmReady}
@@ -628,10 +639,11 @@ export function GhostIaPage({ page }: { page: ReactUiPage }) {
               placeholder={llmReady ? 'Escreva para a GhostIA… Enter envia; Shift+Enter quebra linha' : 'Configure e selecione um perfil LLM para liberar o chat'}
             value={draft}
           />
-          <div>
-            <span>{conversationId ? `conversa #${conversationId}` : 'nova conversa'}</span>
+          <div className="ghostia-page-composer-bar">
+            <span>Enter envia · Shift+Enter quebra linha</span>
             {busy && conversationId ? <button className="is-stop" type="button" onClick={() => void stop()}>Parar</button> : null}
               <button className="is-send" type="submit" disabled={!draft.trim() || busy || !status?.online || !llmReady}>Enviar</button>
+          </div>
           </div>
         </form>
       </main></> : workspaceMode === 'hackbot'

@@ -18,9 +18,9 @@ import { useExecutionState, useExecutionStore } from './store';
 const FILTERS = [
   ['all', 'ALL'],
   ['dorks', 'DORKS'],
-  ['high', '🔴 HIGH'],
-  ['med', '🟡 MED'],
-  ['low', '🟢 LOW'],
+  ['high', 'HIGH'],
+  ['med', 'MED'],
+  ['low', 'LOW'],
   ['subdomain', 'SUBS'],
   ['subfinder', 'HOSTS', 'Hosts com DNS OK reportados pelo subfinder (Kali)'],
   ['endpoint', 'ENDPOINTS'],
@@ -44,6 +44,25 @@ const FILTERS = [
   ['tls', 'TLS'],
   ['rdap', 'RDAP'],
 ] as const;
+
+// Agrupamento visual dos filtros: severidade e tipos frequentes ficam sempre
+// visíveis; o restante abre sob demanda, agrupado por natureza.
+const PRIMARY_FILTERS = new Set(['all', 'high', 'med', 'low', 'subdomain', 'endpoint', 'param', 'secret', 'dorks']);
+const SEVERITY_FILTERS = new Set(['all', 'high', 'med', 'low']);
+const SECONDARY_FILTER_GROUPS: ReadonlyArray<{ label: string; values: ReadonlySet<string> }> = [
+  { label: 'Superfície', values: new Set(['subfinder', 'whois', 'rdap', 'tls', 'security', 'takeover']) },
+  { label: 'Motores', values: new Set(['nmap', 'exploit', 'nuclei', 'vigolium', 'wpscan', 'dalfox']) },
+  { label: 'Classes', values: new Set(['xss', 'sqli', 'lfi', 'open_redirect', 'idor', 'secret_validation']) },
+];
+// Filtro novo que não esteja em nenhum grupo cai em "Outros" e continua visível.
+const UNGROUPED_FILTERS = new Set<string>(
+  FILTERS.map(([value]) => value as string).filter(
+    (value) => !PRIMARY_FILTERS.has(value) && !SECONDARY_FILTER_GROUPS.some((group) => group.values.has(value)),
+  ),
+);
+const SECONDARY_FILTER_SECTIONS = UNGROUPED_FILTERS.size
+  ? [...SECONDARY_FILTER_GROUPS, { label: 'Outros', values: UNGROUPED_FILTERS as ReadonlySet<string> }]
+  : SECONDARY_FILTER_GROUPS;
 
 const SEARCH_CHIPS = ['login', 'admin', 'api', 'graphql', 'sqli', 'xss', 'idor', 'secret', 'token', 'cors'];
 const FINDINGS_WIDTH_STORAGE_KEY = 'ghostrecon.ui.findingsPanelWidth';
@@ -146,7 +165,7 @@ function FindingCard({ finding, manuallyValidated }: {
             className="finding-manual-val-badge"
             title="Fingerprint já marcado como validado manualmente (Reporte + SQLite). Em recons futuros no mesmo alvo, o mesmo achado volta a mostrar este estado."
           >
-            ✓ Manual
+            Manual
           </span>
         ) : null}
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -206,7 +225,7 @@ function FindingCard({ finding, manuallyValidated }: {
         {finding.url ? <button className="find-btn" type="button" onClick={() => openFinding(finding.url)}>↗ OPEN</button> : null}
         {fingerprint ? (
           <button className="find-btn dismiss-fp" type="button" title="Marcar como falso positivo (ocultar neste browser)" onClick={dismiss}>
-            ✕ FP
+            FP
           </button>
         ) : null}
         <button className="find-btn" type="button" onClick={() => void copyFinding(finding.value)}>⎘ COPY</button>
@@ -221,6 +240,7 @@ export function FindingsPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ pointerId: number; startWidth: number; startX: number } | null>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(storedFindingsWidth);
+  const [moreFilters, setMoreFilters] = useState(false);
   const nativeSelect = window.__ghostreconNativeServices?.findings?.select;
   const selected = typeof nativeSelect === 'function'
     ? nativeSelect(state.findings, { filter: state.filter, query: state.search })
@@ -332,6 +352,19 @@ export function FindingsPanel() {
     };
   }, []);
 
+  const activeIsSecondary = !PRIMARY_FILTERS.has(state.filter);
+  const showMoreFilters = moreFilters || activeIsSecondary;
+  const renderFilterTab = ([value, label, title]: (typeof FILTERS)[number]) => (
+    <div
+      className={`filter-tab${value === 'high' || value === 'med' || value === 'low' ? ` filter-tab--sev filter-tab--sev-${value}` : ''}${state.filter === value ? ' active' : ''}`}
+      key={value}
+      title={title}
+      onClick={() => setFilter(value)}
+    >
+      {label}
+    </div>
+  );
+
   return (
     <div className="findings-panel" data-react-findings="1" ref={panelRef}>
       <div
@@ -357,6 +390,7 @@ export function FindingsPanel() {
             aria-label="Ajuda: filtros de achados"
             onClick={() => (window as Window & { openFindingsHelpModal?: () => void }).openFindingsHelpModal?.()}
           >?</button>
+          <div className="counter" id="findCount">{selected.length} de {state.findings.length} achados</div>
         </div>
         <div className="findings-panel-header-actions">
           <div className="findings-size-controls" aria-label="Tamanho do painel">
@@ -380,20 +414,33 @@ export function FindingsPanel() {
               type="button"
             >+</button>
           </div>
-          <div className="counter" id="findCount">{selected.length} de {state.findings.length} achados</div>
         </div>
       </div>
-      <div className="filter-tabs" id="filterTabs">
-        {FILTERS.map(([value, label, title]) => (
-          <div
-            className={`filter-tab${state.filter === value ? ' active' : ''}`}
-            key={value}
-            title={title}
-            onClick={() => setFilter(value)}
-          >
-            {label}
+      <div className={`filter-tabs${showMoreFilters ? ' is-expanded' : ''}`} id="filterTabs">
+        <div className="filter-tabs-row">
+          <div className="filter-tabs-severity" role="group" aria-label="Severidade">
+            {FILTERS.filter(([value]) => SEVERITY_FILTERS.has(value)).map(renderFilterTab)}
           </div>
-        ))}
+          {FILTERS.filter(([value]) => PRIMARY_FILTERS.has(value) && !SEVERITY_FILTERS.has(value)).map(renderFilterTab)}
+          <button
+            aria-expanded={showMoreFilters}
+            className="filter-tabs-more"
+            disabled={activeIsSecondary}
+            onClick={() => setMoreFilters((value) => !value)}
+            title={activeIsSecondary ? 'O filtro ativo está entre os filtros adicionais' : 'Filtros por superfície, motor e classe de falha'}
+            type="button"
+          >
+            {showMoreFilters ? 'Menos filtros' : `Mais filtros (${FILTERS.length - PRIMARY_FILTERS.size})`}
+          </button>
+        </div>
+        {showMoreFilters ? SECONDARY_FILTER_SECTIONS.map((group) => (
+          <div className="filter-tabs-group" key={group.label} role="group" aria-label={group.label}>
+            <span className="filter-tabs-group-label">{group.label}</span>
+            <div className="filter-tabs-group-items">
+              {FILTERS.filter(([value]) => group.values.has(value)).map(renderFilterTab)}
+            </div>
+          </div>
+        )) : null}
       </div>
       <div className="findings-search-row">
         <input
@@ -417,6 +464,7 @@ export function FindingsPanel() {
         </button>
       </div>
       <div className="findings-search-chips" id="findingsSearchChips">
+        <span className="findings-search-chips-label">Atalhos</span>
         {SEARCH_CHIPS.map((query) => (
           <button
             type="button"
@@ -437,7 +485,7 @@ export function FindingsPanel() {
             manuallyValidated={manual.has(String(finding.fingerprint || ''))}
           />
         )) : (
-          <div style={{ textAlign: 'center', padding: 30, color: 'var(--text-dim)', fontFamily: 'var(--mono)', fontSize: 11 }}>
+          <div style={{ textAlign: 'center', padding: '32px 24px', color: 'var(--gr-ink-3)', fontFamily: 'var(--gr-font-sans)', fontSize: 'var(--gr-text-sm)', lineHeight: 1.6 }}>
             {state.findings.length
               ? `Sem resultados para o filtro "${state.filter === 'subfinder' ? 'HOSTS (subfinder)' : state.filter}"`
               : 'Nenhum achado ainda. Execute o recon para iniciar.'}

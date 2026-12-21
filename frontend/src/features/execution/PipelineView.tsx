@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { formatElapsed, type PipelineStats } from '../pipeline/model';
 import { useExecutionState } from './store';
 
@@ -131,45 +131,99 @@ const PIPELINE_LABELS = new Map(
   PIPELINE_PHASES.flatMap((phase) => phase.nodes.map((node) => [node[0], node[1]])),
 );
 
+const PIPELINE_NODE_TOTAL = PIPELINE_PHASES.reduce((total, phase) => total + phase.nodes.length, 0);
+
 export function PipelineBar() {
   const { pipeline } = useExecutionState();
+  // Compacto: cada etapa vira uma célula de estado; nomes ficam no title e
+  // aparecem só para a etapa em execução, com falha ou timeout.
+  const [expanded, setExpanded] = useState(false);
+  let doneTotal = 0;
+  let runningTotal = 0;
+  let problemTotal = 0;
+  for (const phase of PIPELINE_PHASES) {
+    for (const [id] of phase.nodes) {
+      const state = pipeline.nodes[id]?.state || '';
+      if (state === 'done') doneTotal += 1;
+      else if (state === 'active') runningTotal += 1;
+      else if (state === 'failed' || state === 'timeout') problemTotal += 1;
+    }
+  }
   return (
-    <div
-      className="pipeline-bar"
-      id="pipelineBar"
-      role="list"
-      aria-label="Pipeline OSINT e DAST"
-      data-rendered="react"
-    >
-      {PIPELINE_PHASES.map((phase) => (
-        <div className="pipe-phase" data-phase={phase.phase} key={phase.phase}>
-          <span className="pipe-phase-label">{phase.label}</span>
-          <div className="pipe-phase-steps">
-            {phase.nodes.map(([id, label, title, nodeGroup]) => {
-              const node = pipeline.nodes[id];
-              const state = node?.state || '';
-              const detail = node?.detail || '';
-              const nodeDetail = detail.slice(0, 16);
-              const group = nodeGroup || phase.group || undefined;
-              return (
-                <div className="pipe-step" key={id}>
-                  <div
-                    className={`pipe-node${state ? ` ${state}` : ''}`}
-                    id={`pipe-${id}`}
-                    data-base-label={label}
-                    data-detail={nodeDetail || undefined}
-                    data-pipe-group={group}
-                    title={node?.label ? `${title}: ${node.label}` : title}
-                  >
-                    {label}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
+    <section className="pipeline-panel" aria-label="Progresso do pipeline">
+      <div className="pipeline-panel-head">
+        <span className="pipeline-panel-title">Pipeline</span>
+        <span className="pipeline-panel-summary">
+          <span className="pipeline-panel-metric">
+            <strong>{doneTotal}</strong>/{PIPELINE_NODE_TOTAL} etapas concluídas
+          </span>
+          {runningTotal ? (
+            <span className="pipeline-panel-metric is-running">{runningTotal} em execução</span>
+          ) : null}
+          {problemTotal ? (
+            <span className="pipeline-panel-metric is-problem">{problemTotal} com falha ou timeout</span>
+          ) : null}
+        </span>
+        <button
+          aria-controls="pipelineBar"
+          aria-expanded={expanded}
+          className="pipeline-panel-toggle"
+          onClick={() => setExpanded((value) => !value)}
+          title={expanded ? 'Mostrar só o estado de cada etapa' : 'Mostrar o nome de todas as etapas'}
+          type="button"
+        >
+          {expanded ? 'Compactar' : 'Mostrar etapas'}
+        </button>
+      </div>
+      <div
+        className={`pipeline-bar ${expanded ? 'is-expanded' : 'is-compact'}`}
+        id="pipelineBar"
+        role="list"
+        aria-label="Pipeline OSINT e DAST"
+        data-rendered="react"
+      >
+        {PIPELINE_PHASES.map((phase) => {
+          const phaseDone = phase.nodes.filter(([id]) => pipeline.nodes[id]?.state === 'done').length;
+          return (
+            <div
+              className="pipe-phase"
+              data-phase={phase.phase}
+              key={phase.phase}
+              role="listitem"
+              style={{ '--pipe-count': phase.nodes.length } as CSSProperties}
+            >
+              <div className="pipe-phase-head">
+                <span className="pipe-phase-label">{phase.label}</span>
+                <span className="pipe-phase-count">{phaseDone}/{phase.nodes.length}</span>
+              </div>
+              <div className="pipe-phase-steps">
+                {phase.nodes.map(([id, label, title, nodeGroup]) => {
+                  const node = pipeline.nodes[id];
+                  const state = node?.state || '';
+                  const detail = node?.detail || '';
+                  const nodeDetail = detail.slice(0, 16);
+                  const group = nodeGroup || phase.group || undefined;
+                  return (
+                    <div className="pipe-step" key={id}>
+                      <div
+                        className={`pipe-node${state ? ` ${state}` : ''}`}
+                        id={`pipe-${id}`}
+                        data-base-label={label}
+                        data-detail={nodeDetail || undefined}
+                        data-pipe-group={group}
+                        title={node?.label ? `${title}: ${node.label}` : title}
+                      >
+                        {label}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -229,5 +283,8 @@ export function StatValue({
   stat: keyof PipelineStats;
 }) {
   const { pipeline } = useExecutionState();
-  return <span className={className} id={id}>{pipeline.stats[stat]}</span>;
+  const value = pipeline.stats[stat];
+  // is-nonzero só alimenta o CSS (severidade aparece quando há o que contar).
+  const nonzero = Number(value) > 0 ? ' is-nonzero' : '';
+  return <span className={`${className}${nonzero}`} id={id}>{value}</span>;
 }

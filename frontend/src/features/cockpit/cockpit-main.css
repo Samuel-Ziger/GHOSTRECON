@@ -1,0 +1,798 @@
+/*
+ * Layout da área principal do cockpit (métricas, exportação, pipeline, log,
+ * findings). Importado depois de shell.css; todas as regras são escopadas
+ * pela página para vencer o <style> do template injetado depois do bundle.
+ *
+ * Ordem de leitura:
+ *   1. métricas do recon + exportação (o que já foi achado, o que levar);
+ *   2. pipeline (onde a execução está);
+ *   3. log | findings (o detalhe).
+ *
+ * A largura do painel de findings continua sendo controlada por
+ * --findings-panel-width em shell.css e FindingsView.tsx.
+ */
+
+/* ── Grade da área principal ─────────────────────────────────────────── */
+body[data-ghostrecon-react-page='cockpit'] .main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'kpis'
+    'pipeline'
+    'content';
+}
+
+body[data-ghostrecon-react-page='cockpit'] .main > .stats-bar {
+  grid-area: kpis;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .main > .pipeline-panel {
+  grid-area: pipeline;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .main > .content-area {
+  grid-area: content;
+}
+
+/* ── Faixa de métricas + exportação ──────────────────────────────────── */
+/* Padrão (área estreita): contadores numa linha, exportação embaixo. */
+body[data-ghostrecon-react-page='cockpit'] .main > .stats-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  min-height: 0;
+  padding: 10px var(--gr-space-4);
+  overflow: visible;
+  border-top: 0;
+  border-bottom: 1px solid var(--gr-line-1);
+  background: var(--gr-bg-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-bar .stats-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 10px 6px;
+  border: 1px solid var(--gr-line-1);
+  border-radius: var(--gr-radius-sm);
+  background: var(--gr-bg-0);
+  transition: border-color var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--gr-ink-3);
+  font-size: var(--gr-text-2xs);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat-val {
+  color: var(--gr-ink-1);
+  font-family: var(--gr-font-mono);
+  font-size: var(--gr-text-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zero é calmo; severidade só quando há secrets / alto risco de fato. */
+body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat-val.sv-red.is-nonzero {
+  color: var(--gr-crit);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat:has(.sv-red.is-nonzero) {
+  border-color: rgb(var(--gr-crit-rgb) / 40%);
+  background: var(--gr-crit-wash);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat:has(.sv-red.is-nonzero) .stat-label {
+  color: var(--gr-ink-2);
+}
+
+/* Exportação: rótulo + três grupos segmentados (JSON, Reporte, arquivos). */
+body[data-ghostrecon-react-page='cockpit'] .stats-bar .stats-exports {
+  display: block;
+  min-width: 0;
+  margin-left: 0 !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 0;
+  border: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-heading {
+  flex: 0 0 auto;
+  margin-right: 2px;
+  color: var(--gr-ink-3);
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--gr-label-tracking);
+  line-height: 24px;
+  text-transform: uppercase;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-btn {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-color: var(--gr-line-2);
+  background: var(--gr-bg-0);
+  color: var(--gr-ink-2);
+  font-size: var(--gr-text-2xs);
+  line-height: 18px;
+  transition: color var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out), border-color var(--gr-dur-2) var(--gr-ease-out), transform var(--gr-dur-1) var(--gr-ease-out);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-btn:hover:not(:disabled) {
+  border-color: var(--gr-signal-line);
+  background: var(--gr-signal-wash);
+  color: var(--gr-ink-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-btn:active:not(:disabled) {
+  transform: scale(var(--gr-press-scale, 0.97));
+}
+
+body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-btn:focus-visible {
+  outline: 0;
+  box-shadow: var(--gr-focus);
+}
+
+/*
+ * Área larga o bastante (sidebar ao lado com main >= ~870px, ou layout
+ * empilhado com main de largura total): métricas 3x2 à esquerda e
+ * exportação em três linhas à direita, ambas com a mesma altura.
+ */
+@media (min-width: 1240px), (min-width: 900px) and (max-width: 1020px) {
+  body[data-ghostrecon-react-page='cockpit'] .main > .stats-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-bar .stats-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-kpis .stat {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 10px 4px 12px;
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-section {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    justify-content: end;
+    gap: 4px 10px;
+    height: 100%;
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-heading {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    margin: 0;
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-group {
+    grid-column: 2;
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-exports {
+    padding-left: 20px;
+    border-left: 1px solid var(--gr-line-1);
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-ghostrecon-react-page='cockpit'] .stats-bar .stats-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .stats-exports .export-group {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Pipeline ────────────────────────────────────────────────────────── */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px var(--gr-space-4) 11px;
+  border-bottom: 1px solid var(--gr-line-1);
+  background: var(--gr-bg-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-width: 0;
+  min-height: 22px;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-title {
+  color: var(--gr-ink-1);
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--gr-label-tracking);
+  text-transform: uppercase;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-summary {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gr-ink-3);
+  font-family: var(--gr-font-mono);
+  font-size: var(--gr-text-2xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-metric strong {
+  color: var(--gr-ink-1);
+  font-weight: 600;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-metric.is-running {
+  color: var(--gr-signal-strong);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-metric.is-running::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gr-signal);
+  content: '';
+  animation: gr-pulse-dot 1.1s var(--gr-ease-in-out) infinite;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-metric.is-problem {
+  color: var(--gr-crit);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-toggle {
+  margin-left: auto;
+  min-height: 22px;
+  padding: 1px 9px;
+  border: 1px solid var(--gr-line-2);
+  border-radius: var(--gr-radius-xs);
+  background: transparent;
+  color: var(--gr-ink-2);
+  cursor: pointer;
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-2xs);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--gr-dur-2) var(--gr-ease-out), border-color var(--gr-dur-2) var(--gr-ease-out), transform var(--gr-dur-1) var(--gr-ease-out);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-toggle:hover {
+  border-color: var(--gr-line-3);
+  color: var(--gr-ink-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-toggle:active {
+  transform: scale(var(--gr-press-scale, 0.97));
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-toggle:focus-visible {
+  outline: 0;
+  box-shadow: var(--gr-focus);
+}
+
+/*
+ * Compacto: uma linha de cartões com largura proporcional ao número de
+ * etapas de cada fase; dentro de cada cartão, as etapas quebram linha.
+ */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar {
+  display: grid;
+  grid-template-columns:
+    minmax(104px, 10fr)
+    minmax(104px, 20fr)
+    minmax(104px, 18fr)
+    minmax(104px, 28fr)
+    minmax(104px, 6fr)
+    minmax(104px, 3fr);
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--gr-line-1);
+  border-radius: var(--gr-radius-sm);
+  background: var(--gr-bg-0);
+  transition: border-color var(--gr-dur-2) var(--gr-ease-out), background-color var(--gr-dur-2) var(--gr-ease-out);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Bloco (não flex) para o ellipsis funcionar; o contador já separa. */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase-label::after {
+  display: none;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase-count {
+  flex: none;
+  color: var(--gr-ink-4);
+  font-family: var(--gr-font-mono);
+  font-size: var(--gr-text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Fase com etapa em execução é o ponto focal do pipeline. */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase:has(.pipe-node.active) {
+  border-color: var(--gr-signal-line);
+  background: var(--gr-signal-wash);
+  box-shadow: var(--gr-glow-signal);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase:has(.pipe-node.active) .pipe-phase-label {
+  color: var(--gr-ink-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase:has(.pipe-node.done):not(:has(.pipe-node:not(.done):not(.skip):not(.skipped))) .pipe-phase-count {
+  color: var(--gr-ok);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase:has(.pipe-node.failed, .pipe-node.timeout) .pipe-phase-count {
+  color: var(--gr-crit);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-phase-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-step {
+  display: contents;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar .pipe-node {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Célula de estado: o nome fica no title, a cor/forma carrega o estado. */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  gap: 0;
+  border-color: var(--gr-line-2);
+  border-radius: 2px;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node::before,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node::after {
+  display: none;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node[data-pipe-group='attack'] {
+  border-color: rgb(var(--gr-high-rgb) / 34%);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.done {
+  border-color: rgb(var(--gr-ok-rgb) / 70%);
+  background: rgb(var(--gr-ok-rgb) / 55%);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.skip,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.skipped {
+  border-style: dashed;
+  border-color: var(--gr-ink-4);
+  background: transparent;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.cancelled {
+  border-color: var(--gr-ink-4);
+  background-image: linear-gradient(135deg, transparent 45%, var(--gr-ink-4) 45%, var(--gr-ink-4) 55%, transparent 55%);
+}
+
+/* Em execução, falha e timeout mostram o nome mesmo no modo compacto. */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.active,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.failed,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.timeout {
+  width: auto;
+  height: 17px;
+  padding: 0 6px 0 5px;
+  gap: 5px;
+  border-radius: var(--gr-radius-xs);
+  font-size: var(--gr-text-2xs);
+  line-height: 15px;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.active {
+  border-color: var(--gr-signal-line);
+  background: var(--gr-signal-wash);
+  color: var(--gr-ink-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.failed {
+  border-color: rgb(var(--gr-crit-rgb) / 50%);
+  background: var(--gr-crit-wash);
+  color: var(--gr-crit);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.timeout {
+  border-color: rgb(var(--gr-med-rgb) / 50%);
+  background: var(--gr-med-wash);
+  color: var(--gr-med);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.active::before,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.failed::before,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.timeout::before,
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-node.active[data-detail]::after {
+  display: inline-block;
+}
+
+/* Expandido: cartões em grade com o nome de todas as etapas. */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-expanded {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-auto-flow: row dense;
+  align-items: start;
+  max-height: min(44vh, 380px);
+  padding-right: 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-expanded .pipe-phase-steps {
+  gap: 4px;
+}
+
+/* ATAQUE tem 28 etapas: ocupa duas colunas; dense preenche os buracos. */
+body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-expanded .pipe-phase[data-phase='attack'] {
+  grid-column: span 2;
+}
+
+/*
+ * Área principal estreita: as fases ocupam duas linhas de uma grade de 12
+ * colunas, ainda proporcionais ao número de etapas.
+ */
+@media (max-width: 1239px) {
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase='recon'] { grid-column: span 3; }
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase='surface'] { grid-column: span 5; }
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase='content'] { grid-column: span 4; }
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase='attack'] { grid-column: span 6; }
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase='explore'] { grid-column: span 3; }
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase='report'] { grid-column: span 3; }
+}
+
+@media (max-width: 720px) {
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-compact .pipe-phase[data-phase],
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-bar.is-expanded .pipe-phase[data-phase='attack'] {
+    grid-column: auto;
+  }
+}
+
+/* ── Log do pipeline ─────────────────────────────────────────────────── */
+body[data-ghostrecon-react-page='cockpit'] .terminal {
+  padding: 0 var(--gr-space-4) var(--gr-space-4);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .terminal-header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0 calc(var(--gr-space-4) * -1) 8px;
+  padding: 0 var(--gr-space-4);
+  border-bottom: 1px solid var(--gr-line-1);
+  background: var(--gr-bg-0);
+  color: var(--gr-ink-2);
+}
+
+/* Bolinhas de "janela" são decoração: ficam fora do layout. */
+body[data-ghostrecon-react-page='cockpit'] .terminal-header .terminal-dot {
+  display: none;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .terminal-header .terminal-title {
+  margin-left: 0 !important;
+}
+
+body[data-ghostrecon-react-page='cockpit'] #termContent {
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] #termContent .term-line {
+  display: grid;
+  grid-template-columns: 8.5ch 3.5ch minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  margin: 0 calc(var(--gr-space-2) * -1);
+  padding: 1px var(--gr-space-2);
+  border-radius: var(--gr-radius-xs);
+}
+
+body[data-ghostrecon-react-page='cockpit'] #termContent .term-line:hover {
+  background: var(--gr-bg-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] #termContent .term-msg {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body[data-ghostrecon-react-page='cockpit'] #termContent .term-section {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+body[data-ghostrecon-react-page='cockpit'] #termContent > .empty-state {
+  min-height: 100%;
+  padding-block: 24px;
+}
+
+/* ── Painel de findings ──────────────────────────────────────────────── */
+body[data-ghostrecon-react-page='cockpit'] .findings-panel > .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .panel-title-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .panel-title-row .counter {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 10px;
+  border-left: 1px solid var(--gr-line-2);
+  color: var(--gr-ink-2);
+  text-overflow: ellipsis;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-panel-header-actions {
+  flex: none;
+}
+
+/* Filtros: severidade segmentada + tipos frequentes; resto sob demanda. */
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  overflow: visible;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity {
+  display: inline-flex;
+  margin-right: 6px;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity .filter-tab {
+  border-radius: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity .filter-tab + .filter-tab {
+  margin-left: -1px;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity .filter-tab:first-child {
+  border-radius: var(--gr-radius-sm) 0 0 var(--gr-radius-sm);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity .filter-tab:last-child {
+  border-radius: 0 var(--gr-radius-sm) var(--gr-radius-sm) 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity .filter-tab.active,
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-severity .filter-tab:hover {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-more {
+  margin-left: auto;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--gr-radius-xs);
+  background: transparent;
+  color: var(--gr-ink-3);
+  cursor: pointer;
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-2xs);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--gr-line-3);
+  text-underline-offset: 3px;
+  transition: color var(--gr-dur-2) var(--gr-ease-out);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-more:hover:not(:disabled) {
+  color: var(--gr-ink-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-more:disabled {
+  cursor: default;
+  opacity: 0.55;
+  text-decoration: none;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-more:focus-visible {
+  outline: 0;
+  box-shadow: var(--gr-focus);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-group {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--gr-line-1);
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-group-label {
+  padding-top: 5px;
+  color: var(--gr-ink-4);
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--gr-label-tracking);
+  text-transform: uppercase;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .filter-tabs-group-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Busca em largura total; atalhos logo abaixo, quebrando linha. */
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 6px;
+  border-bottom: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-search-clear {
+  flex: none;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px 10px;
+  border-bottom: 1px solid var(--gr-line-1);
+  overflow: visible;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-search-chips-label {
+  margin-right: 4px;
+  color: var(--gr-ink-4);
+  font-family: var(--gr-font-sans);
+  font-size: var(--gr-text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--gr-label-tracking);
+  text-transform: uppercase;
+}
+
+body[data-ghostrecon-react-page='cockpit'] .findings-panel .findings-list {
+  padding: 10px 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-ghostrecon-react-page='cockpit'] .pipeline-panel-metric.is-running::before {
+    animation: none;
+  }
+}

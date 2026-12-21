@@ -173,7 +173,7 @@ export function NeuroSploitWorkspace() {
   return (
     <section className="neurosploit-workspace">
       <aside className="neurosploit-sidebar">
-        <header><span>EXECUTION ENGINE</span><strong>NeuroSploit</strong><small>v{String(status?.version || '—')}</small></header>
+        <header><span>Motor de execução</span><strong>NeuroSploit</strong><small>v{String(status?.version || '—')}</small></header>
         <div className={`neurosploit-health ${status?.binaryReady ? 'is-ready' : 'is-missing'}`}>
           <i />{status?.binaryReady ? 'motor pronto' : 'binário pendente'} · {profiles.length} perfil(is)
         </div>
@@ -247,7 +247,7 @@ export function NeuroSploitWorkspace() {
             </header>
             <div className="neurosploit-metrics"><span><strong>{Number(selected.agentsDone || 0)}/{Number(selected.agents || 0)}</strong> agentes</span><span><strong>{Number(selected.findings?.length || 0)}</strong> achados</span><span><strong>{selected.cortex?.imported ?? '—'}</strong> Cortex</span><span><strong>{selected.reportReady ? 'sim' : 'não'}</strong> relatório</span></div>
             <div className="neurosploit-run-grid">
-              <section className="neurosploit-feed"><h2>Atividade ao vivo</h2><pre>{(selected.feed || []).filter((item: NeuroSploitRecord) => item.type === 'log').slice(-350).map((item: NeuroSploitRecord) => item.line).join('\n') || 'Aguardando eventos do motor…'}</pre></section>
+              <section className="neurosploit-feed"><h2>Atividade do motor</h2><pre>{(selected.feed || []).filter((item: NeuroSploitRecord) => item.type === 'log').slice(-350).map((item: NeuroSploitRecord) => item.line).join('\n') || 'Aguardando eventos do motor…'}</pre></section>
               <section className="neurosploit-findings"><h2>Findings validados</h2>{(selected.findings || []).map((finding: NeuroSploitRecord, index: number) => <FindingCard finding={finding} key={String(finding.id || index)} />)}{!selected.findings?.length ? <p>Nenhum achado emitido até agora.</p> : null}</section>
             </div>
             {selected.done ? <section className="neurosploit-artifacts"><h2>Artefatos</h2><div>{artifacts.map((artifact) => <button key={artifact.path} type="button" onClick={() => void download(artifact)}><span>{String(artifact.path)}</span><small>{Number(artifact.size || 0).toLocaleString('pt-BR')} bytes</small></button>)}{!artifacts.length ? <p>Nenhum artefato exportável encontrado.</p> : null}</div></section> : null}
